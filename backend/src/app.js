@@ -29,6 +29,7 @@ app.use(helmet());
 
 const allowedOrigins = new Set([
   "https://teamflow-pfpk.vercel.app",
+  "https://teamflow-pfpk-bd49eoys3-noman-2498.vercel.app",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   ...(process.env.CLIENT_URL

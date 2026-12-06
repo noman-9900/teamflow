@@ -24,16 +24,14 @@ const errorHandler = require("./middleware/error.middleware");
 
 const app = express();
 
-// Global middleware
-app.use(helmet());
-
-
+// Allowed frontend origins
 const allowedOrigins = new Set([
   "https://teamflow-pfpk.vercel.app",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
 ]);
 
+// CORS configuration
 const corsOptions = {
   origin(origin, callback) {
     const isAllowed =
@@ -46,21 +44,26 @@ const corsOptions = {
       return callback(null, true);
     }
 
+    logger.warn("Blocked CORS origin", { origin });
     return callback(new Error("Origin is not allowed by CORS"));
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
+  optionsSuccessStatus: 204,
 };
 
+// Global middleware
+app.use(helmet());
 app.use(cors(corsOptions));
-
-
-app.use(cors(corsOptions));
-
 app.use(express.json({ limit: "1mb" }));
-app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev", { stream: { write: (message) => logger.http(message.trim()) } }));
-
+app.use(
+  morgan(process.env.NODE_ENV === "production" ? "combined" : "dev", {
+    stream: {
+      write: (message) => logger.http(message.trim()),
+    },
+  })
+);
 
 // Root route
 app.get("/", (req, res) => {
@@ -90,18 +93,18 @@ app.use("/api/v1/workspaces", workspaceRoutes);
 app.use("/api/v1/workspaces/:workspaceId/members", membershipRoutes);
 app.use("/api/v1/workspaces/:workspaceId/invitations", invitationRoutes);
 
-app.use(
-  "/api/v1/workspaces/:workspaceId/projects",
-  projectRoutes
-);
+app.use("/api/v1/workspaces/:workspaceId/projects", projectRoutes);
+
 app.use(
   "/api/v1/workspaces/:workspaceId/projects/:projectId/permissions",
   projectPermissionRoutes
 );
+
 app.use(
   "/api/v1/workspaces/:workspaceId/projects/:projectId/tasks",
   taskRoutes
 );
+
 app.use("/api/v1/workspaces/:workspaceId/activity", activityRoutes);
 app.use("/api/v1/tasks/:taskId/comments", commentRoutes);
 app.use("/api/v1/tasks/:taskId/attachments", attachmentRoutes);

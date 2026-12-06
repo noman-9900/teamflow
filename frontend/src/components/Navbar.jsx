@@ -88,7 +88,7 @@ export default function Navbar() {
             <span className="sidebar-user-avatar">{user?.name?.charAt(0)?.toUpperCase() || "U"}</span>
             <span className="sidebar-user-copy"><strong>{user?.name || "Account"}</strong><small>{user?.email || ""}</small></span>
           </div>
-          <button type="button" className="button-secondary sidebar-logout" onClick={handleLogout}>Sign out</button>
+          <button type="button" className="button-secondary sidebar-logout" onClick={handleLogout}>Log out</button>
         </div>
       </header>
       <div className="app-topbar">

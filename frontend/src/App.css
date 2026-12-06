@@ -855,3 +855,112 @@ html[data-theme="dark"] .auth-card button:not(.button-secondary):not(.button-dan
     margin-bottom: 0;
   }
 }
+
+
+/* =========================================================
+   RESPONSIVE PASS — tablet and mobile
+   Keeps the existing laptop layout and app functionality.
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { min-width: 320px; width: 100%; }
+body { overflow-x: hidden; }
+img, svg, video, canvas { max-width: 100%; }
+.container, .app-content-page, .panel, .workspace-card, .project-overview-card,
+.account-settings-card, .task-collaboration-modal { min-width: 0; }
+button, input, select, textarea { max-width: 100%; }
+button { white-space: normal; }
+
+/* Tablet: retain the full sidebar while giving the content more room. */
+@media (min-width: 681px) and (max-width: 1024px) {
+  .app-header { width: 196px; padding: 20px 11px 14px; }
+  .sidebar-brand-row { padding: 0 5px 25px; }
+  .sidebar-brand-row .brand { gap: 8px; font-size: 17px; }
+  .sidebar-link { gap: 9px; padding: 0 9px; font-size: 12px; }
+  .app-topbar { left: 196px; padding: 0 20px; }
+  body:has(.app-header) .container {
+    width: auto; max-width: none; margin: 0 0 0 196px;
+    padding: 94px 22px 42px;
+  }
+  .app-content-page { padding: 94px 22px 42px 196px; }
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-workspace-grid, .project-progress-grid, .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .inline-form, .workspace-create-panel .inline-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .inline-form button, .workspace-create-panel .inline-form button { grid-column: 1 / -1; }
+  .manager-assignment-panel { grid-template-columns: 1fr; gap: 14px; }
+  .board-heading, .board-toolbar { align-items: flex-start; }
+  .board-filters { width: min(100%, 560px); }
+  .kanban-board { grid-template-columns: repeat(4, minmax(230px, 1fr)); }
+  .profile-form { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* Phones: compact header, comfortable touch targets and no squeezed cards. */
+@media (max-width: 680px) {
+  body:has(.app-header) .container {
+    width: 100%; max-width: none; margin: 0;
+    padding: 88px 14px 32px;
+  }
+  .app-content-page { width: 100%; padding: 88px 14px 32px; }
+  .app-header { z-index: 60; }
+  .sidebar-backdrop { z-index: 55; }
+  .sidebar-nav-open + .sidebar-bottom { position: static; }
+  .page-heading, .app-page-heading, .dashboard-hero, .workspace-title-row,
+  .board-heading, .board-toolbar { min-width: 0; }
+  .page-heading > *, .section-heading > *, .dashboard-hero > *,
+  .workspace-title-row > *, .board-heading > *, .board-toolbar > * { max-width: 100%; }
+  h1 { font-size: clamp(1.55rem, 7vw, 2rem); }
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-workspace-grid, .project-progress-grid, .grid,
+  .workspace-quick-links { grid-template-columns: 1fr; }
+  .stat-card { min-width: 0; }
+  .stat-card strong { font-size: 20px; }
+  .inline-form, .workspace-create-panel .inline-form,
+  .task-form, .create-task-panel .task-form,
+  .filters, .permission-form, .manager-assignment-panel,
+  .profile-form { grid-template-columns: minmax(0, 1fr); }
+  .inline-form button, .workspace-create-panel .inline-form button { grid-column: auto; }
+  .workspace-create-panel, .create-task-panel, .panel { padding: 15px; }
+  .workspace-quick-links { gap: 9px; }
+  .action-row { width: 100%; }
+  .action-row button { flex: 1 1 auto; }
+  .my-task-row, .notification-row, .attachment-row { min-width: 0; }
+  .my-task-meta { gap: 8px; }
+  .preference-row { grid-template-columns: minmax(0, 1fr) 48px 48px; }
+  .preference-row label { font-size: 11px; }
+  .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .kanban-board { grid-template-columns: repeat(4, minmax(250px, 82vw)); overflow-x: auto; scroll-snap-type: x proximity; }
+  .kanban-column { scroll-snap-align: start; }
+  .board-filters { grid-template-columns: minmax(0, 1fr); }
+  .board-filters > * { width: 100%; }
+  .task-collaboration-modal { width: 100%; max-height: 88dvh; padding: 17px; }
+  .settings-save-row { width: 100%; }
+  .settings-save-row button { min-height: 42px; }
+  .auth-shell, .auth-container {
+    min-height: 100svh; padding: 18px 14px;
+    align-items: start;
+  }
+  .auth-card {
+    width: min(100%, 440px); max-width: 100%; margin: auto;
+    padding: 25px 20px; gap: 11px;
+  }
+  .auth-card input { min-width: 0; }
+}
+
+/* Very small phones: prevent two-column cards and cramped form controls. */
+@media (max-width: 390px) {
+  body:has(.app-header) .container, .app-content-page { padding-right: 11px; padding-left: 11px; }
+  .dashboard-stats { grid-template-columns: 1fr; }
+  .stat-card { padding: 13px 15px; }
+  .auth-card { padding: 22px 17px; border-radius: 14px; }
+  .auth-card h1 { font-size: 23px; }
+  .sidebar-brand-row .brand { font-size: 17px; }
+  .page-heading button, .section-heading button { width: 100%; }
+}
+
+/* Respect reduced-motion preferences on touch devices. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

@@ -813,3 +813,45 @@ html[data-theme="dark"] .auth-card button:not(.button-secondary):not(.button-dan
     margin-bottom: 18px;
   }
 }
+
+
+/* Final sidebar fit: keep every existing item inside the laptop viewport. */
+.app-header {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding-bottom: 14px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.sidebar-bottom {
+  flex: 0 0 auto;
+  margin-top: auto;
+  margin-bottom: 0;
+  padding-bottom: 6px;
+}
+@media (max-width: 680px) {
+  .app-header {
+    height: auto;
+    max-height: 100vh;
+    max-height: 100dvh;
+    padding-bottom: 10px;
+    overflow-y: auto;
+  }
+  .sidebar-nav-open {
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow: visible;
+  }
+  .sidebar-nav-open + .sidebar-bottom {
+    position: static;
+    margin-top: 10px;
+    margin-bottom: 0;
+  }
+}

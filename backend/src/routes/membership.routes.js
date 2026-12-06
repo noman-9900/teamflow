@@ -1,0 +1,12 @@
+const router = require("express").Router({ mergeParams: true });
+const { protect } = require("../middleware/auth.middleware");
+const asyncHandler = require("../utils/asyncHandler");
+const validate = require("../middleware/validate.middleware");
+const controller = require("../controllers/membership.controller");
+const { transferOwnershipSchema } = require("../validations/membership.validation");
+router.use(protect);
+router.get("/", asyncHandler(controller.list));
+router.get("/:userId", asyncHandler(controller.get));
+router.patch("/:userId/role", validate(transferOwnershipSchema), asyncHandler(controller.transfer));
+router.delete("/:userId", asyncHandler(controller.remove));
+module.exports = router;

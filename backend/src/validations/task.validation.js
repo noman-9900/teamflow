@@ -1,0 +1,8 @@
+const { z } = require("zod");
+const create = z.object({ title: z.string().trim().min(2).max(160), description: z.string().trim().max(5000).nullable().optional(), status: z.enum(["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]).optional(), priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(), assignedToId: z.string().min(1).nullable().optional(), dueDate: z.string().datetime().nullable().optional() });
+const update = z.object({ title: z.string().trim().min(2).max(160).optional(), description: z.string().trim().max(5000).nullable().optional(), priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(), dueDate: z.string().datetime().nullable().optional() }).refine(v => Object.keys(v).length > 0, "At least one field is required");
+exports.createTaskSchema = create;
+exports.updateTaskSchema = update;
+exports.updateTaskStatusSchema = z.object({ status: z.enum(["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]) });
+exports.assignTaskSchema = z.object({ assignedToId: z.string().min(1).nullable() });
+exports.taskQuerySchema = z.object({ page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(100).default(10), search: z.string().trim().max(100).optional(), status: z.enum(["TODO", "IN_PROGRESS", "IN_REVIEW", "DONE"]).optional(), priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(), assignedToId: z.string().optional(), dueBefore: z.string().datetime().optional(), dueAfter: z.string().datetime().optional(), sortBy: z.enum(["createdAt", "updatedAt", "dueDate", "title", "priority", "status"]).default("createdAt"), order: z.enum(["asc", "desc"]).default("desc"), includeArchived: z.preprocess(v => v === undefined ? false : v === "true" ? true : v === "false" ? false : v, z.boolean()).default(false) });

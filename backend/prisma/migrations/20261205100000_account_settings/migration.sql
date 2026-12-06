@@ -1,0 +1,2 @@
+ALTER TYPE "EmailActionType" ADD VALUE IF NOT EXISTS 'EMAIL_CHANGE';
+ALTER TABLE "EmailActionToken" ADD COLUMN "pendingEmail" TEXT;

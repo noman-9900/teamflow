@@ -1,0 +1,17 @@
+const router = require("express").Router({ mergeParams: true });
+const { protect } = require("../middleware/auth.middleware");
+const validate = require("../middleware/validate.middleware");
+const asyncHandler = require("../utils/asyncHandler");
+const controller = require("../controllers/task.controller");
+const schemas = require("../validations/task.validation");
+router.use(protect);
+router.post("/", validate(schemas.createTaskSchema), asyncHandler(controller.create));
+router.get("/", asyncHandler(controller.list));
+router.get("/:taskId", asyncHandler(controller.detail));
+router.patch("/:taskId", validate(schemas.updateTaskSchema), asyncHandler(controller.update));
+router.patch("/:taskId/status", validate(schemas.updateTaskStatusSchema), asyncHandler(controller.status));
+router.patch("/:taskId/assign", validate(schemas.assignTaskSchema), asyncHandler(controller.assign));
+router.patch("/:taskId/archive", asyncHandler(controller.archive));
+router.patch("/:taskId/restore", asyncHandler(controller.restore));
+router.delete("/:taskId", asyncHandler(controller.archive));
+module.exports = router;

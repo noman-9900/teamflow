@@ -1,0 +1,5 @@
+const service = require("../services/projectPermission.service");
+exports.list = async (req, res) => res.json({ success: true, data: { permissions: await service.list(req.params.workspaceId, req.params.projectId, req.user.id) } });
+exports.grant = async (req, res) => res.status(201).json({ success: true, message: "Project permissions saved successfully", data: { permission: await service.grant(req.params.workspaceId, req.params.projectId, req.user.id, req.body.userId, { canCreateTasks: req.body.canCreateTasks, canAssignTasks: req.body.canAssignTasks }) } });
+exports.update = async (req, res) => res.json({ success: true, message: "Project permissions updated successfully", data: { permission: await service.update(req.params.workspaceId, req.params.projectId, req.user.id, req.params.userId, req.body) } });
+exports.revoke = async (req, res) => { await service.revoke(req.params.workspaceId, req.params.projectId, req.user.id, req.params.userId); res.json({ success: true, message: "Project permissions revoked successfully" }); };

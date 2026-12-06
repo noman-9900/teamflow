@@ -1,0 +1,12 @@
+const router = require("express").Router({ mergeParams: true });
+const { protect } = require("../middleware/auth.middleware");
+const validate = require("../middleware/validate.middleware");
+const asyncHandler = require("../utils/asyncHandler");
+const controller = require("../controllers/comment.controller");
+const { createCommentSchema, updateCommentSchema } = require("../validations/comment.validation");
+router.use(protect);
+router.get("/", asyncHandler(controller.list));
+router.post("/", validate(createCommentSchema), asyncHandler(controller.create));
+router.patch("/:commentId", validate(updateCommentSchema), asyncHandler(controller.update));
+router.delete("/:commentId", asyncHandler(controller.remove));
+module.exports = router;

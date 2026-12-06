@@ -1,0 +1,471 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ================================
+// ENUMS
+// ================================
+
+enum WorkspaceRole {
+  OWNER
+  MEMBER
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+enum ProjectStatus {
+  ACTIVE
+  COMPLETED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum EmailActionType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  EMAIL_CHANGE
+}
+
+// ================================
+// USER
+// ================================
+
+model User {
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  passwordHash    String
+  emailVerifiedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions          UserSession[]
+  emailActionTokens EmailActionToken[]
+
+  memberships WorkspaceMembership[]
+
+  sentInvitations     WorkspaceInvitation[] @relation("InvitationSender")
+  acceptedInvitations WorkspaceInvitation[] @relation("InvitationAcceptor")
+
+  managerAssignments        ProjectManagerAssignment[] @relation("ProjectManager")
+  createdManagerAssignments ProjectManagerAssignment[] @relation("ManagerAssigner")
+
+  projectPermissions ProjectMemberPermission[]
+
+  createdTasks  Task[] @relation("TaskCreator")
+  assignedTasks Task[] @relation("TaskAssignee")
+
+  comments    Comment[]
+  mentions    CommentMention[]
+  attachments TaskAttachment[] @relation("AttachmentUploader")
+
+  activities    Activity[]
+  notifications Notification[]
+
+  notificationPreferences NotificationPreference[]
+}
+
+// ================================
+// SUPPORTING MODEL: USER SESSION
+// ================================
+
+model UserSession {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenId   String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ================================
+// SUPPORTING MODEL: EMAIL ACTION TOKEN
+// ================================
+
+model EmailActionToken {
+  id        String          @id @default(cuid())
+  userId    String
+  tokenHash String          @unique
+  type      EmailActionType
+  expiresAt DateTime
+  usedAt    DateTime?
+  pendingEmail String?
+  createdAt DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([expiresAt])
+}
+
+// ================================
+// WORKSPACE
+// ================================
+
+model Workspace {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  memberships WorkspaceMembership[]
+  invitations WorkspaceInvitation[]
+
+  projects Project[]
+  tasks    Task[]
+
+  managerAssignments ProjectManagerAssignment[]
+  memberPermissions  ProjectMemberPermission[]
+
+  activities    Activity[]
+  notifications Notification[]
+}
+
+// ================================
+// WORKSPACE MEMBERSHIP
+// ================================
+
+model WorkspaceMembership {
+  id          String        @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(MEMBER)
+  joinedAt    DateTime      @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+// ================================
+// WORKSPACE INVITATION
+// ================================
+
+model WorkspaceInvitation {
+  id           String           @id @default(cuid())
+  workspaceId  String
+  invitedById  String?
+  email        String
+  tokenHash    String           @unique
+  status       InvitationStatus @default(PENDING)
+  expiresAt    DateTime
+  acceptedById String?
+  acceptedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  invitedBy User? @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  acceptedBy User? @relation("InvitationAcceptor", fields: [acceptedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status])
+  @@index([email])
+  @@index([expiresAt])
+}
+
+// ================================
+// PROJECT
+// ================================
+
+model Project {
+  id          String        @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  status      ProjectStatus @default(ACTIVE)
+  isArchived  Boolean       @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  managers          ProjectManagerAssignment[]
+  memberPermissions ProjectMemberPermission[]
+
+  tasks Task[]
+
+  activities    Activity[]
+  notifications Notification[]
+
+  @@index([workspaceId])
+  @@index([workspaceId, status])
+}
+
+// ================================
+// PROJECT MANAGER ASSIGNMENT
+// ================================
+
+model ProjectManagerAssignment {
+  id           String   @id @default(cuid())
+  projectId    String
+  workspaceId  String
+  userId       String
+  assignedById String?
+  createdAt    DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  user User @relation("ProjectManager", fields: [userId], references: [id], onDelete: Cascade)
+
+  assignedBy User? @relation("ManagerAssigner", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([projectId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+// ================================
+// PROJECT MEMBER PERMISSION
+// ================================
+
+model ProjectMemberPermission {
+  id          String @id @default(cuid())
+  projectId   String
+  workspaceId String
+  userId      String
+
+  canCreateTasks Boolean @default(false)
+  canAssignTasks Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([workspaceId])
+  @@index([userId])
+}
+
+// ================================
+// TASK
+// ================================
+
+model Task {
+  id          String @id @default(cuid())
+  workspaceId String
+  projectId   String
+
+  title       String
+  description String?
+
+  status   TaskStatus   @default(TODO)
+  priority TaskPriority @default(MEDIUM)
+
+  createdById  String?
+  assignedToId String?
+
+  dueDate    DateTime?
+  archivedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  createdBy User? @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  assignedTo User? @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  comments      Comment[]
+  attachments   TaskAttachment[]
+  notifications Notification[]
+
+  @@index([workspaceId])
+  @@index([projectId])
+  @@index([assignedToId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([archivedAt])
+}
+
+// ================================
+// COMMENT
+// ================================
+
+model Comment {
+  id       String  @id @default(cuid())
+  taskId   String
+  authorId String?
+  content  String
+
+  editedAt  DateTime?
+  deletedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  mentions CommentMention[]
+
+  @@index([taskId])
+  @@index([authorId])
+}
+
+// ================================
+// COMMENT MENTION
+// ================================
+
+model CommentMention {
+  id        String   @id @default(cuid())
+  commentId String
+  userId    String
+  createdAt DateTime @default(now())
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId])
+  @@index([userId])
+}
+
+// ================================
+// TASK ATTACHMENT
+// ================================
+
+model TaskAttachment {
+  id           String  @id @default(cuid())
+  taskId       String
+  uploadedById String?
+
+  fileName String
+  fileType String
+  fileSize Int
+  filePath String
+
+  createdAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  uploadedBy User? @relation("AttachmentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([taskId])
+}
+
+// ================================
+// ACTIVITY
+// ================================
+
+model Activity {
+  id          String  @id @default(cuid())
+  workspaceId String
+  projectId   String?
+  userId      String?
+
+  action     String
+  entityType String
+  entityId   String
+
+  createdAt DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([projectId])
+  @@index([entityType, entityId])
+}
+
+// ================================
+// NOTIFICATION
+// ================================
+
+model Notification {
+  id          String  @id @default(cuid())
+  userId      String
+  workspaceId String
+  projectId   String?
+  taskId      String?
+
+  type    String
+  message String
+  isRead  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  task Task? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead])
+  @@index([workspaceId])
+  @@index([createdAt])
+}
+
+// ================================
+// NOTIFICATION PREFERENCE
+// ================================
+
+model NotificationPreference {
+  id        String @id @default(cuid())
+  userId    String
+  eventType String
+
+  inAppEnabled Boolean @default(true)
+  emailEnabled Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventType])
+  @@index([userId])
+}

@@ -1,0 +1,11 @@
+const service = require("../services/task.service");
+const ApiError = require("../utils/ApiError");
+const { taskQuerySchema } = require("../validations/task.validation");
+exports.create = async (req, res) => res.status(201).json({ success: true, message: "Task created successfully", data: { task: await service.create(req.params.workspaceId, req.params.projectId, req.user.id, req.body) } });
+exports.list = async (req, res) => { const parsed = taskQuerySchema.safeParse(req.query); if (!parsed.success) throw new ApiError(400, parsed.error.issues.map(x => x.message).join(", ")); res.json({ success: true, data: await service.list(req.params.workspaceId, req.params.projectId, req.user.id, parsed.data) }); };
+exports.detail = async (req, res) => res.json({ success: true, data: { task: await service.detail(req.params.workspaceId, req.params.projectId, req.params.taskId, req.user.id) } });
+exports.update = async (req, res) => res.json({ success: true, message: "Task updated successfully", data: { task: await service.update(req.params.workspaceId, req.params.projectId, req.params.taskId, req.user.id, req.body) } });
+exports.status = async (req, res) => res.json({ success: true, message: "Task status updated successfully", data: { task: await service.updateStatus(req.params.workspaceId, req.params.projectId, req.params.taskId, req.user.id, req.body.status) } });
+exports.assign = async (req, res) => res.json({ success: true, message: "Task assignment updated successfully", data: { task: await service.assign(req.params.workspaceId, req.params.projectId, req.params.taskId, req.user.id, req.body.assignedToId) } });
+exports.archive = async (req, res) => res.json({ success: true, message: "Task archived successfully", data: { task: await service.archive(req.params.workspaceId, req.params.projectId, req.params.taskId, req.user.id) } });
+exports.restore = async (req, res) => res.json({ success: true, message: "Task restored successfully", data: { task: await service.restore(req.params.workspaceId, req.params.projectId, req.params.taskId, req.user.id) } });

@@ -1,0 +1,10 @@
+const router = require("express").Router();
+const { protect } = require("../middleware/auth.middleware");
+const validate = require("../middleware/validate.middleware");
+const asyncHandler = require("../utils/asyncHandler");
+const controller = require("../controllers/notificationPreference.controller");
+const { preferenceSchema } = require("../validations/notificationPreference.validation");
+router.use(protect);
+router.get("/", asyncHandler(controller.list));
+router.patch("/:eventType", validate(preferenceSchema), asyncHandler(controller.update));
+module.exports = router;

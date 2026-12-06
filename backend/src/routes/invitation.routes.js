@@ -1,0 +1,13 @@
+const router = require("express").Router({ mergeParams: true });
+const { protect } = require("../middleware/auth.middleware");
+const validate = require("../middleware/validate.middleware");
+const asyncHandler = require("../utils/asyncHandler");
+const controller = require("../controllers/invitation.controller");
+const { createInvitationSchema } = require("../validations/invitation.validation");
+router.use(protect);
+router.post("/", validate(createInvitationSchema), asyncHandler(controller.create));
+router.get("/", asyncHandler(controller.list));
+router.get("/:invitationId", asyncHandler(controller.get));
+router.post("/:invitationId/resend", asyncHandler(controller.resend));
+router.delete("/:invitationId", asyncHandler(controller.revoke));
+module.exports = router;

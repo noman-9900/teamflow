@@ -19,14 +19,13 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
 
   const passwordRules = [
-    form.password.length >= 8,
-    /[A-Z]/.test(form.password),
-    /[a-z]/.test(form.password),
-    /[0-9]/.test(form.password),
-    /[^A-Za-z0-9]/.test(form.password),
-  ];
+  form.password.length >= 8,
+  /[A-Z]/.test(form.password),
+  /[a-z]/.test(form.password),
+  /[0-9]/.test(form.password),
+];
 
-  const isPasswordValid = passwordRules.every(Boolean);
+const isPasswordValid = passwordRules.every(Boolean);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });

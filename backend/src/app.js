@@ -42,6 +42,15 @@ app.use(cors({
 app.use(express.json({ limit: "1mb" }));
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev", { stream: { write: (message) => logger.http(message.trim()) } }));
 
+
+// Root route
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "Welcome to TeamFlow API",
+  });
+});
+
 // Health check
 app.get("/health", (req, res) => {
   res.json({

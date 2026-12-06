@@ -27,19 +27,22 @@ const app = express();
 // Global middleware
 app.use(helmet());
 
+
 const allowedOrigins = new Set([
   "https://teamflow-pfpk.vercel.app",
-  "https://teamflow-pfpk-bd49eoys3-noman-2498.vercel.app",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
-  ...(process.env.CLIENT_URL
-    ? [process.env.CLIENT_URL.replace(/\/$/, "")]
-    : []),
 ]);
 
 const corsOptions = {
   origin(origin, callback) {
-    if (!origin || allowedOrigins.has(origin)) {
+    const isAllowed =
+      !origin ||
+      allowedOrigins.has(origin) ||
+      (typeof origin === "string" &&
+        /^https:\/\/teamflow-pfpk(?:-[a-z0-9-]+)?-noman-2498\.vercel\.app$/.test(origin));
+
+    if (isAllowed) {
       return callback(null, true);
     }
 
@@ -49,6 +52,9 @@ const corsOptions = {
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
 };
+
+app.use(cors(corsOptions));
+
 
 app.use(cors(corsOptions));
 

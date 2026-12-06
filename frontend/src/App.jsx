@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -35,8 +36,8 @@ function AppRoutes() {
 
   return (
     <Routes>
-      {/* Default page: Registration */}
-      <Route path="/" element={<Navigate to="/register" replace />} />
+      {/* Public homepage */}
+      <Route path="/" element={<LandingPage />} />
 
       {/* Public routes */}
       <Route path="/login" element={<Login />} />

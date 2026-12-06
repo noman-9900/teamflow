@@ -519,3 +519,223 @@ tr:last-child td { border-bottom: 0; }
     flex: 0 0 auto;
   }
 }
+
+
+/* ==========================================================================
+   TEAMFLOW PREMIUM INDIGO THEME
+   App-wide visual polish. Authentication screens are intentionally preserved.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+  --page: #f4f5fa;
+  --surface: #ffffff;
+  --surface-soft: #f8f9fd;
+  --surface-muted: #eef0f8;
+  --ink: #252942;
+  --ink-soft: #687089;
+  --ink-faint: #9299ad;
+  --navy: #202642;
+  --line: #e4e7f0;
+  --line-strong: #d5d9e7;
+  --accent: #5148b8;
+  --accent-hover: #403798;
+  --accent-soft: #eeedff;
+  --danger: #b93648;
+  --danger-soft: #fff0f2;
+  --success-soft: #eaf7f0;
+  --shadow-sm: 0 3px 12px rgba(37, 41, 66, .045);
+  --shadow-md: 0 12px 30px rgba(37, 41, 66, .09);
+}
+
+html, body, #root { min-height: 100%; }
+body:has(.app-header) { background: var(--page); color: var(--ink); }
+.app-header { background: linear-gradient(180deg, #222945 0%, #1d233d 100%); border-right-color: #303956; }
+.sidebar-link-active, .sidebar-link-active:hover {
+  border-color: rgba(151, 144, 255, .24);
+  background: linear-gradient(100deg, rgba(102, 91, 220, .30), rgba(102, 91, 220, .13));
+  box-shadow: inset 3px 0 0 #8d85f3;
+}
+.sidebar-count { background: #6258d9; }
+.app-topbar { background: rgba(255,255,255,.94); border-bottom-color: var(--line); }
+body:has(.app-header) .container { color: var(--ink); }
+.stat-card, .dashboard-workspace-card, .project-progress-card, .panel,
+.workspace-card, .inline-form, .my-task-row, .notification-row,
+.permission-option, .workspace-quick-links a, .table-wrap,
+.task-collaboration-modal, .task-comment, .attachment-row {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.dashboard-workspace-card { background: linear-gradient(145deg, #fff 0%, #fafaff 100%); }
+.dashboard-workspace-card:hover, .workspace-list-card:hover,
+.workspace-quick-links a:hover { border-color: #bcb7f0; box-shadow: var(--shadow-md); }
+.stat-icon, .workspace-avatar, .project-card-mark, .settings-avatar {
+  background: #eeedff; color: #5148b8;
+}
+.dashboard-workspace-card h3, .project-progress-heading,
+.workspace-quick-links a span { color: var(--ink); }
+.workspace-card-footer { border-top-color: var(--line); }
+button, .primary-link { border-radius: 10px; }
+button:not(.button-secondary):not(.button-danger):not(.sidebar-logout),
+.primary-link {
+  background: linear-gradient(135deg, #5b52c5, #4940a8);
+  border-color: #5148b8;
+}
+button:hover:not(:disabled):not(.button-secondary):not(.button-danger):not(.sidebar-logout),
+.primary-link:hover { background: linear-gradient(135deg, #5148b8, #3f3697); border-color: #403798; }
+input, select, textarea { border-color: var(--line-strong); background: var(--surface); color: var(--ink); }
+input:focus, select:focus, textarea:focus { border-color: #8179df; box-shadow: 0 0 0 3px rgba(81,72,184,.12); }
+.button-secondary, button.button-secondary { background: var(--surface); color: #515a73; }
+.button-secondary:hover:not(:disabled), button.button-secondary:hover:not(:disabled) { background: #f0efff; border-color: #c7c2f4; color: var(--accent); }
+.kanban-column { background: #eef0f7; border-color: #e0e3ee; }
+.kanban-task { background: #fff; border-color: #e5e7f0; }
+.kanban-task h3 { color: #303750; }
+.view-switch { background: #fff; }
+.view-switch .view-switch-active { background: #eeedff; color: #5148b8; border-color: #dedbff; }
+.progress-track { background: #e9eaf3; }
+.progress-track span { background: linear-gradient(90deg, #7169dc, #5148b8); }
+.preference-heading { background: #f6f7fb; }
+.preference-row { border-bottom-color: var(--line); }
+.settings-save-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-top: 22px; padding: 18px 0 2px; border-top: 1px solid var(--line);
+}
+.settings-save-row > div { display: flex; align-items: center; gap: 10px; }
+.settings-save-row .muted { font-size: 12px; }
+.settings-save-row button { min-width: 132px; }
+.account-settings-card { background: var(--surface); }
+.setting-choice { border-color: var(--line); background: var(--surface-soft); }
+.setting-choice.selected { border-color: #8d86e5; background: #f1f0ff; box-shadow: 0 0 0 2px rgba(81,72,184,.07); }
+.danger-zone { border-color: #f0d5d8; background: #fffafa; }
+
+/* Preserve the existing login and registration appearance exactly. */
+.auth-shell, .auth-container {
+  background:
+    radial-gradient(ellipse at 14% 10%, rgba(117, 108, 226, .11), transparent 33%),
+    radial-gradient(ellipse at 88% 90%, rgba(60, 160, 135, .08), transparent 30%),
+    #f7f8fc;
+}
+.auth-card { background: rgba(255,255,255,.96); border-color: #e7e9f1; color: #202536; }
+.auth-card h1, .auth-brand { color: #202536; }
+.auth-card .auth-description, .auth-description { color: #73798b; }
+.auth-card .auth-field input { background: #fff; border-color: #e8ebf1; color: #202536; }
+.auth-card .auth-field input:focus { border-color: #6258d9; outline: 3px solid rgba(98,88,217,.12); box-shadow: none; }
+.auth-card button { background: #6258d9; border-color: #6258d9; color: #fff; }
+.auth-card button:hover:not(:disabled) { background: #5146c8; border-color: #5146c8; }
+.auth-card .brand-mark, .brand-mark { background: linear-gradient(135deg, #7770e5, #5148c6); color: #fff; }
+
+/* Dark appearance follows the same indigo identity with slate surfaces. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #141927;
+  --surface: #1d2435;
+  --surface-soft: #222a3d;
+  --surface-muted: #293149;
+  --ink: #edf0f8;
+  --ink-soft: #b0b8cb;
+  --ink-faint: #8993aa;
+  --navy: #171d30;
+  --line: #303950;
+  --line-strong: #3b4660;
+  --accent: #a49cff;
+  --accent-hover: #b9b3ff;
+  --accent-soft: #302e55;
+  --danger: #ff8995;
+  --danger-soft: #3b252f;
+  --success-soft: #203b35;
+  --shadow-sm: 0 3px 14px rgba(0,0,0,.16);
+  --shadow-md: 0 12px 30px rgba(0,0,0,.25);
+}
+html[data-theme="dark"] body:has(.app-header) { background: var(--page); color: var(--ink); }
+html[data-theme="dark"] .app-header { background: linear-gradient(180deg, #171e32, #141a2c); border-right-color: #303950; }
+html[data-theme="dark"] .app-topbar { background: rgba(29,36,53,.94); border-bottom-color: var(--line); }
+html[data-theme="dark"] .topbar-context strong,
+html[data-theme="dark"] .project-progress-heading,
+html[data-theme="dark"] .workspace-quick-links a span,
+html[data-theme="dark"] .notification-copy p,
+html[data-theme="dark"] .kanban-column-heading h3,
+html[data-theme="dark"] .kanban-task h3,
+html[data-theme="dark"] .manager-chip { color: var(--ink); }
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .dashboard-workspace-card,
+html[data-theme="dark"] .project-progress-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .workspace-card,
+html[data-theme="dark"] .inline-form,
+html[data-theme="dark"] .my-task-row,
+html[data-theme="dark"] .notification-row,
+html[data-theme="dark"] .permission-option,
+html[data-theme="dark"] .workspace-quick-links a,
+html[data-theme="dark"] .table-wrap,
+html[data-theme="dark"] .task-collaboration-modal,
+html[data-theme="dark"] .task-comment,
+html[data-theme="dark"] .attachment-row,
+html[data-theme="dark"] .account-settings-card {
+  background: var(--surface); border-color: var(--line); color: var(--ink);
+}
+html[data-theme="dark"] .dashboard-workspace-card { background: linear-gradient(145deg, #20283b, #1b2233); }
+html[data-theme="dark"] .dashboard-workspace-card h3,
+html[data-theme="dark"] .stat-card strong,
+html[data-theme="dark"] .stat-card p,
+html[data-theme="dark"] .dashboard-workspace-card > p,
+html[data-theme="dark"] .workspace-card-footer,
+html[data-theme="dark"] .project-progress-card p,
+html[data-theme="dark"] .my-task-main h3,
+html[data-theme="dark"] .my-task-main p,
+html[data-theme="dark"] .my-task-meta,
+html[data-theme="dark"] td,
+html[data-theme="dark"] label { color: var(--ink-soft); }
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea { background: #171e2e; border-color: var(--line-strong); color: var(--ink); }
+html[data-theme="dark"] .button-secondary,
+html[data-theme="dark"] button.button-secondary { background: #252d42; border-color: var(--line-strong); color: #d8def0; }
+html[data-theme="dark"] .button-secondary:hover:not(:disabled),
+html[data-theme="dark"] button.button-secondary:hover:not(:disabled) { background: #303858; color: #fff; }
+html[data-theme="dark"] .kanban-column { background: #20283a; border-color: var(--line); }
+html[data-theme="dark"] .kanban-task { background: #293249; border-color: #3a4560; }
+html[data-theme="dark"] .kanban-task > p,
+html[data-theme="dark"] .assignee-name,
+html[data-theme="dark"] .task-due { color: #aeb7ca; }
+html[data-theme="dark"] .kanban-task-footer,
+html[data-theme="dark"] .workspace-card-footer,
+html[data-theme="dark"] .preference-row { border-color: var(--line); }
+html[data-theme="dark"] .preference-heading,
+html[data-theme="dark"] th { background: #252d42; color: #aeb7ca; }
+html[data-theme="dark"] td { border-color: var(--line); }
+html[data-theme="dark"] .view-switch { background: #222a3d; border-color: var(--line); }
+html[data-theme="dark"] .view-switch .button-secondary { background: transparent; }
+html[data-theme="dark"] .view-switch .view-switch-active { background: #35315f; color: #c3bdff; }
+html[data-theme="dark"] .setting-choice { background: #222a3d; border-color: var(--line); }
+html[data-theme="dark"] .setting-choice.selected { background: #302e55; border-color: #7169c9; }
+html[data-theme="dark"] .danger-zone { background: #30232d; border-color: #68404b; }
+html[data-theme="dark"] .danger-zone h2 { color: #ffabb3; }
+html[data-theme="dark"] .danger-zone p:not(.eyebrow) { color: #d2bfc7; }
+html[data-theme="dark"] .token-panel { background: #222a3d; border-color: var(--line-strong); color: var(--ink); }
+html[data-theme="dark"] .dashboard-empty,
+html[data-theme="dark"] .empty-state { background: #1d2435; border-color: var(--line-strong); }
+html[data-theme="dark"] .auth-shell, html[data-theme="dark"] .auth-container {
+  background:
+    radial-gradient(circle at 12% 12%, rgba(98,88,217,.10), transparent 30%),
+    radial-gradient(circle at 88% 85%, rgba(22,133,107,.08), transparent 30%),
+    #f7f8fc;
+}
+html[data-theme="dark"] .auth-card { background: rgba(255,255,255,.96); border-color: #e7e9f1; color: #202536; }
+html[data-theme="dark"] .auth-card h1,
+html[data-theme="dark"] .auth-brand { color: #202536; }
+html[data-theme="dark"] .auth-card .auth-description,
+html[data-theme="dark"] .auth-description { color: #73798b; }
+html[data-theme="dark"] .auth-card .auth-field input { background: #fff; border-color: #e8ebf1; color: #202536; }
+html[data-theme="dark"] .auth-card button { background: #6258d9; border-color: #6258d9; color: #fff; }
+
+/* Keep the mobile menu usable, including its account and sign-out controls. */
+@media (max-width: 680px) {
+  .sidebar-nav-open + .sidebar-bottom {
+    display: grid;
+    margin-top: 10px;
+    padding-top: 14px;
+  }
+  .settings-save-row { align-items: stretch; flex-direction: column; }
+  .settings-save-row > div { width: 100%; flex-wrap: wrap; }
+  .settings-save-row button { flex: 1; }
+}

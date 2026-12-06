@@ -2,13 +2,10 @@ import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 
 const STORAGE_KEY = "teamflow_preferences";
-const defaults = { theme: "system", density: "comfortable" };
-
 const readPreferences = () => {
-  try { return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
-  catch { return defaults; }
+  try { return { theme: "system", density: "comfortable", ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
+  catch { return { theme: "system", density: "comfortable" }; }
 };
-
 const applyPreferences = (preferences) => {
   const resolved = preferences.theme === "system"
     ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
@@ -19,71 +16,24 @@ const applyPreferences = (preferences) => {
   window.dispatchEvent(new Event("teamflow:settings-changed"));
 };
 
-const options = {
-  theme: [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "system", label: "System" }],
-  density: [{ value: "comfortable", label: "Comfortable" }, { value: "compact", label: "Compact" }],
-};
-
-function ChoiceGroup({ name, value, choices, onChange }) {
-  return (
-    <div className={"website-setting-options website-setting-options-" + name}>
-      {choices.map((choice) => (
-        <label className={"website-setting-option" + (value === choice.value ? " is-selected" : "")} key={choice.value}>
-          <input type="radio" name={name} value={choice.value} checked={value === choice.value} onChange={() => onChange(choice.value)} />
-          <span className="website-setting-radio" aria-hidden="true" />
-          <span className="website-setting-option-label">{choice.label}</span>
-          <span className="website-setting-check" aria-hidden="true">✓</span>
-        </label>
-      ))}
-    </div>
-  );
-}
-
 export default function WebsiteSettings() {
   const [preferences, setPreferences] = useState(readPreferences);
   const [saved, setSaved] = useState(readPreferences);
   const [success, setSuccess] = useState("");
   const dirty = preferences.theme !== saved.theme || preferences.density !== saved.density;
-
   useEffect(() => { applyPreferences(readPreferences()); }, []);
-  const updatePreference = (key, value) => {
-    setPreferences((current) => ({ ...current, [key]: value }));
-    setSuccess("");
-  };
-  const save = () => {
-    applyPreferences(preferences);
-    setSaved(preferences);
-    setSuccess("Your appearance preferences have been saved.");
-  };
-  const reset = () => {
-    setPreferences(defaults);
-    applyPreferences(defaults);
-    setSaved(defaults);
-    setSuccess("Default preferences restored.");
-  };
-
-  return (
-    <>
-      <Navbar />
-      <main className="container app-content-page website-settings-page">
-        <header className="website-settings-header">
-          <div><span className="eyebrow">PREFERENCES</span><h1>Website settings</h1><p>Make TeamFlow feel right for the way you work.</p></div>
-          <div className="website-settings-header-mark" aria-hidden="true">⚙</div>
-        </header>
-        {success && <p className="website-settings-success" role="status">{success}</p>}
-        <section className="website-settings-card">
-          <div className="website-settings-card-heading"><div className="website-settings-card-icon" aria-hidden="true">◐</div><div><h2>Appearance</h2><span>Theme</span></div></div>
-          <ChoiceGroup name="theme" value={preferences.theme} choices={options.theme} onChange={(value) => updatePreference("theme", value)} />
-        </section>
-        <section className="website-settings-card">
-          <div className="website-settings-card-heading"><div className="website-settings-card-icon" aria-hidden="true">☷</div><div><h2>Layout density</h2><span>Interface spacing</span></div></div>
-          <ChoiceGroup name="density" value={preferences.density} choices={options.density} onChange={(value) => updatePreference("density", value)} />
-        </section>
-        <footer className="website-settings-footer">
-          <div className="website-settings-save-status"><span className={"website-settings-status-dot" + (dirty ? " is-pending" : "")} /><span>{dirty ? "Unsaved changes" : "All changes saved"}</span></div>
-          <div className="website-settings-actions"><button type="button" className="button-secondary" onClick={reset} disabled={!dirty && !success}>Reset</button><button type="button" onClick={save} disabled={!dirty}>Save changes</button></div>
-        </footer>
-      </main>
-    </>
-  );
+  const save = () => { applyPreferences(preferences); setSaved(preferences); setSuccess("Appearance settings saved."); };
+  const reset = () => { const defaults = { theme: "system", density: "comfortable" }; setPreferences(defaults); applyPreferences(defaults); setSaved(defaults); setSuccess("Default appearance restored."); };
+  return <><Navbar /><main className="container app-content-page">
+    <div className="page-heading"><div><p className="eyebrow">PREFERENCES</p><h1>Website settings</h1><p className="muted">Personalize how TeamFlow looks and feels on this device.</p></div></div>
+    {success && <p className="success" role="status">{success}</p>}
+    <section className="panel account-settings-card"><h2>Appearance</h2><p className="muted">Choose a theme for the entire TeamFlow application.</p>
+      <div className="setting-choice-group"><label className={`setting-choice${preferences.theme === "light" ? " selected" : ""}`}><input type="radio" name="theme" value="light" checked={preferences.theme === "light"} onChange={() => setPreferences((p) => ({ ...p, theme: "light" }))} /><span><strong>Light</strong><small>Bright surfaces and dark text</small></span></label>
+      <label className={`setting-choice${preferences.theme === "dark" ? " selected" : ""}`}><input type="radio" name="theme" value="dark" checked={preferences.theme === "dark"} onChange={() => setPreferences((p) => ({ ...p, theme: "dark" }))} /><span><strong>Dark</strong><small>Low-light interface</small></span></label>
+      <label className={`setting-choice${preferences.theme === "system" ? " selected" : ""}`}><input type="radio" name="theme" value="system" checked={preferences.theme === "system"} onChange={() => setPreferences((p) => ({ ...p, theme: "system" }))} /><span><strong>System</strong><small>Follow your device preference</small></span></label></div>
+    </section>
+    <section className="panel account-settings-card"><h2>Layout density</h2><p className="muted">Choose the amount of space between interface elements.</p><div className="setting-choice-group"><label className={`setting-choice${preferences.density === "comfortable" ? " selected" : ""}`}><input type="radio" name="density" checked={preferences.density === "comfortable"} onChange={() => setPreferences((p) => ({ ...p, density: "comfortable" }))} /><span><strong>Comfortable</strong><small>More breathing room</small></span></label><label className={`setting-choice${preferences.density === "compact" ? " selected" : ""}`}><input type="radio" name="density" checked={preferences.density === "compact"} onChange={() => setPreferences((p) => ({ ...p, density: "compact" }))} /><span><strong>Compact</strong><small>More content on screen</small></span></label></div>
+    </section>
+    <div className="settings-save-row"><span className="muted">{dirty ? "You have unsaved changes." : "Your preferences are up to date."}</span><div><button type="button" className="button-secondary" onClick={reset}>Reset defaults</button> <button type="button" onClick={save} disabled={!dirty}>Save changes</button></div></div>
+  </main></>;
 }

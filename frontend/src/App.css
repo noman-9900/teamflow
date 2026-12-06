@@ -756,3 +756,50 @@ html[data-theme="dark"] .auth-card button:not(.button-secondary):not(.button-dan
   border-color: #6258d9;
   color: #fff;
 }
+
+
+/* Keep the account and Sign out area visible at the bottom of the sidebar.
+   Navigation links scroll independently when the list is taller than the screen. */
+.app-header {
+  overflow: hidden;
+}
+.sidebar-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(190,195,220,.35) transparent;
+}
+.sidebar-bottom {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding: 14px 4px 4px;
+  background: var(--navy);
+}
+@media (max-width: 680px) {
+  .app-header {
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+  .sidebar-nav-open {
+    display: grid;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .sidebar-nav-open + .sidebar-bottom {
+    display: grid;
+    flex: 0 0 auto;
+    position: sticky;
+    bottom: 0;
+    margin-top: 10px;
+    padding: 14px 4px 6px;
+    background: #1d233d;
+    border-top: 1px solid rgba(255,255,255,.16);
+  }
+}

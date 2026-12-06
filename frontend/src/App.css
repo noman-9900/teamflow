@@ -739,3 +739,20 @@ html[data-theme="dark"] .auth-card button { background: #6258d9; border-color: #
   .settings-save-row > div { width: 100%; flex-wrap: wrap; }
   .settings-save-row button { flex: 1; }
 }
+
+
+/* Authentication button colors stay on their original violet styling. */
+.auth-card button:not(.button-secondary):not(.button-danger):not(.sidebar-logout) {
+  background: #6258d9;
+  border-color: #6258d9;
+  color: #fff;
+}
+.auth-card button:hover:not(:disabled):not(.button-secondary):not(.button-danger):not(.sidebar-logout) {
+  background: #5146c8;
+  border-color: #5146c8;
+}
+html[data-theme="dark"] .auth-card button:not(.button-secondary):not(.button-danger):not(.sidebar-logout) {
+  background: #6258d9;
+  border-color: #6258d9;
+  color: #fff;
+}

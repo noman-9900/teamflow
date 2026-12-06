@@ -2,40 +2,9 @@ import { useState } from "react";
 import "../landing.css";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight, BarChart3, Check, CheckCircle2, ChevronDown,
+  ArrowRight, BarChart3, Check, CheckCircle2,
   Layers3, Menu, MessageSquare, ShieldCheck, UsersRound, X, Zap,
 } from "lucide-react";
-
-const productLinks = [
-  { icon: Layers3, title: "Project management", detail: "Keep projects structured and visible", target: "#project-management" },
-  { icon: CheckCircle2, title: "Task tracking", detail: "Move work from to-do to done", target: "#task-management" },
-  { icon: MessageSquare, title: "Team collaboration", detail: "Keep conversations beside the work", target: "#collaboration" },
-];
-const solutionLinks = [
-  { title: "For project managers", detail: "Coordinate people, priorities and progress", target: "#solutions" },
-  { title: "For growing teams", detail: "Give everyone one shared workspace", target: "#solutions" },
-  { title: "For busy teams", detail: "Make ownership and next steps clear", target: "#solutions" },
-];
-
-function Dropdown({ label, items, open, onToggle, onClose }) {
-  return (
-    <div className="landing-nav-dropdown">
-      <button className={`landing-nav-trigger${open ? " is-open" : ""}`} type="button" aria-expanded={open} onClick={onToggle}>
-        {label}<ChevronDown size={15} />
-      </button>
-      {open && <div className="landing-dropdown-panel">
-        {items.map((item) => {
-          const Icon = item.icon;
-          return <a key={item.title} href={item.target} onClick={onClose} className="landing-dropdown-item">
-            {Icon && <span className="landing-dropdown-icon"><Icon size={17} /></span>}
-            <span><strong>{item.title}</strong><small>{item.detail}</small></span>
-            <ArrowRight size={15} />
-          </a>;
-        })}
-      </div>}
-    </div>
-  );
-}
 
 function ProductPreview() {
   return (
@@ -76,9 +45,8 @@ function ProductPreview() {
 }
 
 export default function LandingPage() {
-  const [activeMenu, setActiveMenu] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const closeMenus = () => { setActiveMenu(""); setMobileOpen(false); };
+  const closeMenus = () => setMobileOpen(false);
 
   return (
     <main className="landing-page">
@@ -87,11 +55,8 @@ export default function LandingPage() {
           <Link to="/" className="landing-brand" onClick={closeMenus}><span className="landing-brand-mark"><Layers3 size={20} /></span><span>TeamFlow</span></Link>
           <button className="landing-mobile-toggle" type="button" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen((v) => !v)}>{mobileOpen ? <X /> : <Menu />}</button>
           <nav className={`landing-nav-links${mobileOpen ? " landing-nav-open" : ""}`} aria-label="Main navigation">
-            <Dropdown label="Product" items={productLinks} open={activeMenu === "product"} onToggle={() => setActiveMenu(activeMenu === "product" ? "" : "product")} onClose={closeMenus} />
-            <Dropdown label="Solutions" items={solutionLinks} open={activeMenu === "solutions"} onToggle={() => setActiveMenu(activeMenu === "solutions" ? "" : "solutions")} onClose={closeMenus} />
             <a href="#features" onClick={closeMenus}>Features</a>
             <a href="#about" onClick={closeMenus}>About</a>
-            <a href="#contact" onClick={closeMenus}>Contact</a>
             <div className="landing-mobile-actions"><Link className="landing-login" to="/login" onClick={closeMenus}>Log in</Link><Link className="landing-nav-cta" to="/register" onClick={closeMenus}>Get started <ArrowRight size={15} /></Link></div>
           </nav>
           <div className="landing-desktop-actions"><Link className="landing-login" to="/login">Log in</Link><Link className="landing-nav-cta" to="/register">Get started <ArrowRight size={15} /></Link></div>

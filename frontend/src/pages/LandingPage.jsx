@@ -2,7 +2,7 @@ import { useState } from "react";
 import "../landing.css";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight, BarChart3, Check, CheckCircle2, ChevronDown, CircleHelp,
+  ArrowRight, BarChart3, Check, CheckCircle2, ChevronDown,
   Layers3, Menu, MessageSquare, ShieldCheck, UsersRound, X, Zap,
 } from "lucide-react";
 

@@ -16,10 +16,6 @@ const requirements = [
     label: "One number (0-9)",
     test: (password) => /[0-9]/.test(password),
   },
-  {
-    label: "One special character (!@#$%)",
-    test: (password) => /[^A-Za-z0-9]/.test(password),
-  },
 ];
 
 export default function PasswordRequirements({ password = "" }) {

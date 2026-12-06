@@ -1,39 +1,191 @@
 import { useEffect, useState } from "react";
+import {
+  Check,
+  Laptop,
+  LayoutGrid,
+  Moon,
+  RotateCcw,
+  Sparkles,
+  Sun,
+} from "lucide-react";
 import Navbar from "../components/Navbar";
+import "./WebsiteSettings.css";
 
 const STORAGE_KEY = "teamflow_preferences";
+
 const readPreferences = () => {
-  try { return { theme: "system", density: "comfortable", ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
-  catch { return { theme: "system", density: "comfortable" }; }
+  try {
+    return {
+      theme: "system",
+      density: "comfortable",
+      ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
+    };
+  } catch {
+    return { theme: "system", density: "comfortable" };
+  }
 };
+
 const applyPreferences = (preferences) => {
   const resolved = preferences.theme === "system"
     ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
     : preferences.theme;
+
   document.documentElement.dataset.theme = resolved;
   document.documentElement.dataset.density = preferences.density;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
   window.dispatchEvent(new Event("teamflow:settings-changed"));
 };
 
+const themes = [
+  { id: "light", label: "Light", description: "Clean and bright", Icon: Sun },
+  { id: "dark", label: "Dark", description: "Easy on the eyes", Icon: Moon },
+  { id: "system", label: "System", description: "Match your device", Icon: Laptop },
+];
+
+const densities = [
+  { id: "comfortable", label: "Comfortable", description: "More space between elements" },
+  { id: "compact", label: "Compact", description: "See more at a glance" },
+];
+
+function ThemePreview({ theme }) {
+  return (
+    <span className={`website-theme-preview website-theme-preview-${theme}`} aria-hidden="true">
+      <span className="website-preview-sidebar"><i /><i /><i /></span>
+      <span className="website-preview-content">
+        <i className="website-preview-topline" />
+        <i className="website-preview-card" />
+        <i className="website-preview-card short" />
+      </span>
+    </span>
+  );
+}
+
 export default function WebsiteSettings() {
   const [preferences, setPreferences] = useState(readPreferences);
   const [saved, setSaved] = useState(readPreferences);
   const [success, setSuccess] = useState("");
+
   const dirty = preferences.theme !== saved.theme || preferences.density !== saved.density;
-  useEffect(() => { applyPreferences(readPreferences()); }, []);
-  const save = () => { applyPreferences(preferences); setSaved(preferences); setSuccess("Appearance settings saved."); };
-  const reset = () => { const defaults = { theme: "system", density: "comfortable" }; setPreferences(defaults); applyPreferences(defaults); setSaved(defaults); setSuccess("Default appearance restored."); };
-  return <><Navbar /><main className="container app-content-page">
-    <div className="page-heading"><div><p className="eyebrow">PREFERENCES</p><h1>Website settings</h1><p className="muted">Personalize how TeamFlow looks and feels on this device.</p></div></div>
-    {success && <p className="success" role="status">{success}</p>}
-    <section className="panel account-settings-card"><h2>Appearance</h2><p className="muted">Choose a theme for the entire TeamFlow application.</p>
-      <div className="setting-choice-group"><label className={`setting-choice${preferences.theme === "light" ? " selected" : ""}`}><input type="radio" name="theme" value="light" checked={preferences.theme === "light"} onChange={() => setPreferences((p) => ({ ...p, theme: "light" }))} /><span><strong>Light</strong><small>Bright surfaces and dark text</small></span></label>
-      <label className={`setting-choice${preferences.theme === "dark" ? " selected" : ""}`}><input type="radio" name="theme" value="dark" checked={preferences.theme === "dark"} onChange={() => setPreferences((p) => ({ ...p, theme: "dark" }))} /><span><strong>Dark</strong><small>Low-light interface</small></span></label>
-      <label className={`setting-choice${preferences.theme === "system" ? " selected" : ""}`}><input type="radio" name="theme" value="system" checked={preferences.theme === "system"} onChange={() => setPreferences((p) => ({ ...p, theme: "system" }))} /><span><strong>System</strong><small>Follow your device preference</small></span></label></div>
-    </section>
-    <section className="panel account-settings-card"><h2>Layout density</h2><p className="muted">Choose the amount of space between interface elements.</p><div className="setting-choice-group"><label className={`setting-choice${preferences.density === "comfortable" ? " selected" : ""}`}><input type="radio" name="density" checked={preferences.density === "comfortable"} onChange={() => setPreferences((p) => ({ ...p, density: "comfortable" }))} /><span><strong>Comfortable</strong><small>More breathing room</small></span></label><label className={`setting-choice${preferences.density === "compact" ? " selected" : ""}`}><input type="radio" name="density" checked={preferences.density === "compact"} onChange={() => setPreferences((p) => ({ ...p, density: "compact" }))} /><span><strong>Compact</strong><small>More content on screen</small></span></label></div>
-    </section>
-    <div className="settings-save-row"><span className="muted">{dirty ? "You have unsaved changes." : "Your preferences are up to date."}</span><div><button type="button" className="button-secondary" onClick={reset}>Reset defaults</button> <button type="button" onClick={save} disabled={!dirty}>Save changes</button></div></div>
-  </main></>;
+
+  useEffect(() => {
+    applyPreferences(readPreferences());
+  }, []);
+
+  const updatePreference = (key, value) => {
+    setPreferences((current) => ({ ...current, [key]: value }));
+    setSuccess("");
+  };
+
+  const save = () => {
+    applyPreferences(preferences);
+    setSaved(preferences);
+    setSuccess("Your appearance preferences have been saved.");
+  };
+
+  const reset = () => {
+    const defaults = { theme: "system", density: "comfortable" };
+    setPreferences(defaults);
+    applyPreferences(defaults);
+    setSaved(defaults);
+    setSuccess("Default appearance restored.");
+  };
+
+  return (
+    <>
+      <Navbar />
+      <main className="container app-content-page website-settings-page">
+        <div className="website-settings-heading">
+          <div>
+            <div className="website-settings-kicker"><Sparkles size={14} /> YOUR WORKSPACE, YOUR WAY</div>
+            <h1>Website settings</h1>
+            <p>Make TeamFlow feel right for you. These preferences apply across your experience on this device.</p>
+          </div>
+          <div className="website-settings-heading-icon"><LayoutGrid size={25} /></div>
+        </div>
+
+        {success && (
+          <div className="website-settings-success" role="status">
+            <Check size={17} /> {success}
+          </div>
+        )}
+
+        <section className="website-settings-section">
+          <div className="website-section-heading">
+            <span className="website-section-icon"><Sun size={18} /></span>
+            <div>
+              <h2>Appearance</h2>
+              <p>Choose the look that works best for you.</p>
+            </div>
+          </div>
+
+          <div className="website-theme-grid">
+            {themes.map(({ id, label, description, Icon }) => (
+              <label key={id} className={`website-theme-option${preferences.theme === id ? " is-selected" : ""}`}>
+                <input
+                  type="radio"
+                  name="theme"
+                  value={id}
+                  checked={preferences.theme === id}
+                  onChange={() => updatePreference("theme", id)}
+                />
+                <ThemePreview theme={id} />
+                <span className="website-option-copy">
+                  <span className="website-option-title"><Icon size={16} /> {label}</span>
+                  <span className="website-option-description">{description}</span>
+                </span>
+                <span className="website-option-check"><Check size={13} /></span>
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className="website-settings-section">
+          <div className="website-section-heading">
+            <span className="website-section-icon"><LayoutGrid size={18} /></span>
+            <div>
+              <h2>Layout density</h2>
+              <p>Control how much space appears between interface elements.</p>
+            </div>
+          </div>
+
+          <div className="website-density-grid">
+            {densities.map(({ id, label, description }) => (
+              <label key={id} className={`website-density-option${preferences.density === id ? " is-selected" : ""}`}>
+                <input
+                  type="radio"
+                  name="density"
+                  value={id}
+                  checked={preferences.density === id}
+                  onChange={() => updatePreference("density", id)}
+                />
+                <span className={`website-density-illustration website-density-${id}`} aria-hidden="true">
+                  <i /><i /><i />
+                </span>
+                <span className="website-density-copy">
+                  <strong>{label}</strong>
+                  <small>{description}</small>
+                </span>
+                <span className="website-option-check"><Check size={13} /></span>
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <div className="website-settings-footer">
+          <div className="website-save-status">
+            <span className={`website-save-dot${dirty ? " is-dirty" : ""}`} />
+            <span>{dirty ? "You have unsaved changes" : "All preferences are up to date"}</span>
+          </div>
+          <div className="website-settings-actions">
+            <button type="button" className="button-secondary" onClick={reset}>
+              <RotateCcw size={15} /> Reset defaults
+            </button>
+            <button type="button" onClick={save} disabled={!dirty}>
+              <Check size={15} /> Save changes
+            </button>
+          </div>
+        </div>
+      </main>
+    </>
+  );
 }

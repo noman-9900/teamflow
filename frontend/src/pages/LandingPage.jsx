@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "../landing.css";
 import { Link } from "react-router-dom";
 import {
   ArrowRight, BarChart3, Check, CheckCircle2, ChevronDown, CircleHelp,
@@ -90,6 +91,7 @@ export default function LandingPage() {
             <Dropdown label="Solutions" items={solutionLinks} open={activeMenu === "solutions"} onToggle={() => setActiveMenu(activeMenu === "solutions" ? "" : "solutions")} onClose={closeMenus} />
             <a href="#features" onClick={closeMenus}>Features</a>
             <a href="#about" onClick={closeMenus}>About</a>
+            <a href="#contact" onClick={closeMenus}>Contact</a>
             <div className="landing-mobile-actions"><Link className="landing-login" to="/login" onClick={closeMenus}>Log in</Link><Link className="landing-nav-cta" to="/register" onClick={closeMenus}>Get started <ArrowRight size={15} /></Link></div>
           </nav>
           <div className="landing-desktop-actions"><Link className="landing-login" to="/login">Log in</Link><Link className="landing-nav-cta" to="/register">Get started <ArrowRight size={15} /></Link></div>

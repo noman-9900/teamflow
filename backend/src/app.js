@@ -26,19 +26,31 @@ const app = express();
 
 // Global middleware
 app.use(helmet());
+
 const allowedOrigins = new Set([
-  process.env.CLIENT_URL || "http://localhost:5173",
+  "https://teamflow-pfpk.vercel.app",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
+  ...(process.env.CLIENT_URL
+    ? [process.env.CLIENT_URL.replace(/\/$/, "")]
+    : []),
 ]);
-app.use(cors({
+
+const corsOptions = {
   origin(origin, callback) {
-    // Allow server-to-server tools such as Postman (no Origin header).
-    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    if (!origin || allowedOrigins.has(origin)) {
+      return callback(null, true);
+    }
+
     return callback(new Error("Origin is not allowed by CORS"));
   },
   credentials: true,
-}));
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+app.use(cors(corsOptions));
+
 app.use(express.json({ limit: "1mb" }));
 app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev", { stream: { write: (message) => logger.http(message.trim()) } }));
 

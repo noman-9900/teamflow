@@ -1,5 +1,5 @@
 ﻿const request = require("supertest");
-const app = require("../src/app");
+const app = require("../../src/app");
 
 describe("TeamFlow API", () => {
   test("GET /health should return API health status", async () => {

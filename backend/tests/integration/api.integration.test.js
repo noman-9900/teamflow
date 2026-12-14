@@ -1,12 +1,12 @@
 
-jest.mock("../src/utils/sendEmail", () =>
+jest.mock("../../src/utils/sendEmail", () =>
   jest.fn().mockResolvedValue({ delivered: false })
 );
 
 const request = require("supertest");
-const app = require("../src/app");
-const prisma = require("../src/config/prisma");
-const sendEmail = require("../src/utils/sendEmail");
+const app = require("../../src/app");
+const prisma = require("../../src/config/prisma");
+const sendEmail = require("../../src/utils/sendEmail");
 
 describe("TeamFlow API Integration Tests", () => {
   const unique = Date.now();

@@ -1,11 +1,11 @@
 
-jest.mock("../src/utils/sendEmail", () =>
+jest.mock("../../src/utils/sendEmail", () =>
   jest.fn().mockResolvedValue({ delivered: false })
 );
 
 const request = require("supertest");
-const app = require("../src/app");
-const prisma = require("../src/config/prisma");
+const app = require("../../src/app");
+const prisma = require("../../src/config/prisma");
 
 const unique = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
 

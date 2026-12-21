@@ -1060,3 +1060,101 @@ html[data-theme="dark"] .workspace-create-panel label { color: var(--ink); }
   .search-field, .project-search-field { width: 100%; }
   .project-search-field { margin-left: 0; }
 }
+
+/* Consistent appearance for create controls in both themes. */
+.workspace-create-panel button[type="submit"],
+.create-task-panel button[type="submit"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.workspace-create-panel button[type="submit"]:hover:not(:disabled),
+.create-task-panel button[type="submit"]:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.workspace-create-panel input:focus,
+.workspace-create-panel select:focus,
+.create-task-panel input:focus,
+.create-task-panel select:focus,
+.create-task-panel textarea:focus {
+  border-color: var(--accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* Density applies to page sections, forms, controls and task-board content. */
+html[data-density="comfortable"] .workspace-create-panel,
+html[data-density="comfortable"] .create-task-panel {
+  padding: 22px;
+}
+html[data-density="comfortable"] .workspace-create-panel .inline-form,
+html[data-density="comfortable"] .create-task-panel .task-form {
+  gap: 14px;
+}
+html[data-density="comfortable"] .workspace-list-card-shell,
+html[data-density="comfortable"] .project-card-grid,
+html[data-density="comfortable"] .kanban-board {
+  gap: 14px;
+}
+html[data-density="compact"] .workspace-create-panel,
+html[data-density="compact"] .create-task-panel,
+html[data-density="compact"] .manager-assignment-panel {
+  padding: 13px;
+}
+html[data-density="compact"] .workspace-create-panel .section-heading,
+html[data-density="compact"] .create-task-panel .section-heading {
+  margin-bottom: 9px;
+}
+html[data-density="compact"] .workspace-create-panel .inline-form,
+html[data-density="compact"] .create-task-panel .task-form {
+  gap: 8px;
+}
+html[data-density="compact"] .workspace-create-panel input,
+html[data-density="compact"] .workspace-create-panel select,
+html[data-density="compact"] .create-task-panel input,
+html[data-density="compact"] .create-task-panel select,
+html[data-density="compact"] .create-task-panel textarea {
+  min-height: 36px;
+  padding: 7px 9px;
+}
+html[data-density="compact"] .workspace-list-card-shell,
+html[data-density="compact"] .project-card-grid,
+html[data-density="compact"] .kanban-board {
+  gap: 8px;
+}
+html[data-density="compact"] .project-card-actions,
+html[data-density="compact"] .task-card-actions {
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+html[data-density="compact"] .page-heading {
+  margin-bottom: 18px;
+}
+html[data-density="compact"] .app-topbar {
+  height: 58px;
+}
+html[data-density="compact"] body:has(.app-header) .container {
+  padding-top: 88px;
+}
+
+/* Normalize form and supporting text sizes across authenticated screens. */
+body:has(.app-header) input,
+body:has(.app-header) select,
+body:has(.app-header) textarea {
+  font-family: inherit;
+  font-size: 13px;
+}
+body:has(.app-header) button,
+body:has(.app-header) .button-secondary,
+body:has(.app-header) .button-danger {
+  font-family: inherit;
+  font-size: 13px;
+}
+body:has(.app-header) .muted,
+body:has(.app-header) .workspace-card > p,
+body:has(.app-header) .dashboard-workspace-card > p {
+  line-height: 1.55;
+}
+

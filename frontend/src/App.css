@@ -1356,3 +1356,77 @@ html[data-density="compact"] .my-project-card-footer { margin-top: 11px; padding
   .my-project-grid { grid-template-columns: 1fr; }
   .my-project-card-footer { flex-wrap: wrap; }
 }
+
+
+/* Final density layer: one consistent spacing scale across authenticated pages.
+   Keep this block last so earlier page-specific rules cannot cancel the preference. */
+html[data-density="comfortable"] {
+  --density-panel-padding: 26px;
+  --density-card-padding: 21px;
+  --density-grid-gap: 16px;
+  --density-section-space: 38px;
+  --density-control-height: 44px;
+  --density-sidebar-height: 46px;
+}
+html[data-density="compact"] {
+  --density-panel-padding: 15px;
+  --density-card-padding: 13px;
+  --density-grid-gap: 8px;
+  --density-section-space: 21px;
+  --density-control-height: 36px;
+  --density-sidebar-height: 37px;
+}
+html[data-density] body:has(.app-header) .panel,
+html[data-density] body:has(.app-header) .account-settings-card,
+html[data-density] body:has(.app-header) .workspace-create-panel,
+html[data-density] body:has(.app-header) .create-task-panel,
+html[data-density] body:has(.app-header) .manager-assignment-panel {
+  padding: var(--density-panel-padding) !important;
+}
+html[data-density] body:has(.app-header) .stat-card,
+html[data-density] body:has(.app-header) .workspace-card,
+html[data-density] body:has(.app-header) .dashboard-workspace-card,
+html[data-density] body:has(.app-header) .project-progress-card,
+html[data-density] body:has(.app-header) .my-task-row,
+html[data-density] body:has(.app-header) .my-project-card,
+html[data-density] body:has(.app-header) .kanban-task {
+  padding: var(--density-card-padding) !important;
+}
+html[data-density] body:has(.app-header) .dashboard-stats,
+html[data-density] body:has(.app-header) .dashboard-workspace-grid,
+html[data-density] body:has(.app-header) .project-progress-grid,
+html[data-density] body:has(.app-header) .grid,
+html[data-density] body:has(.app-header) .project-card-grid,
+html[data-density] body:has(.app-header) .my-project-grid,
+html[data-density] body:has(.app-header) .my-task-list,
+html[data-density] body:has(.app-header) .kanban-board,
+html[data-density] body:has(.app-header) .workspace-list-card-shell {
+  gap: var(--density-grid-gap) !important;
+}
+html[data-density] body:has(.app-header) .dashboard-section {
+  margin-top: var(--density-section-space) !important;
+  margin-bottom: var(--density-section-space) !important;
+}
+html[data-density] body:has(.app-header) .page-heading {
+  margin-bottom: calc(var(--density-section-space) * .75) !important;
+}
+html[data-density] body:has(.app-header) .inline-form,
+html[data-density] body:has(.app-header) .create-task-panel .task-form {
+  gap: var(--density-grid-gap) !important;
+}
+html[data-density] body:has(.app-header) .sidebar-link {
+  min-height: var(--density-sidebar-height) !important;
+}
+html[data-density] body:has(.app-header) .inline-form input,
+html[data-density] body:has(.app-header) .inline-form select,
+html[data-density] body:has(.app-header) .create-task-panel input,
+html[data-density] body:has(.app-header) .create-task-panel select,
+html[data-density] body:has(.app-header) .create-task-panel textarea {
+  min-height: var(--density-control-height) !important;
+}
+html[data-density="comfortable"] body:has(.app-header) .app-topbar {
+  height: 66px;
+}
+html[data-density="compact"] body:has(.app-header) .app-topbar {
+  height: 58px;
+}

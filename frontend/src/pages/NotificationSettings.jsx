@@ -3,11 +3,11 @@ import api from "../api/axios";
 import Navbar from "../components/Navbar";
 
 const events = [
-  ["TASK_ASSIGNED", "Task assigned", "When a task is assigned to you"],
-  ["COMMENT_MENTION", "Mentioned in a comment", "When a teammate mentions you"],
-  ["TASK_DUE_REMINDER", "Task due reminder", "A reminder before a task deadline"],
-  ["WORKSPACE_INVITATION", "Workspace invitation", "When you receive a workspace invitation"],
-  ["PROJECT_UPDATED", "Project updates", "Important changes in your projects"],
+  ["TASK_ASSIGNED", "Task assigned"],
+  ["COMMENT_MENTION", "Mentioned in a comment"],
+  ["TASK_DUE_REMINDER", "Task due reminder"],
+  ["WORKSPACE_INVITATION", "Workspace invitation"],
+  ["PROJECT_UPDATED", "Project updates"],
 ];
 
 const defaults = Object.fromEntries(events.map(([key]) => [key, { inAppEnabled: true, emailEnabled: true }]));
@@ -67,10 +67,10 @@ export default function NotificationSettings() {
     {error && <p className="error" role="alert">{error}</p>}{success && <p className="success" role="status">{success}</p>}
     {loading ? <p className="loading">Loading preferences...</p> : <section className="panel notification-settings-panel">
       <div className="preference-row preference-heading"><strong>Activity</strong><strong>In-app</strong><strong>Email</strong></div>
-      {events.map(([eventType, label, description]) => {
+      {events.map(([eventType, label]) => {
         const pref = preferences[eventType] || defaults[eventType];
         return <div className="preference-row" key={eventType}>
-          <div className="preference-event"><strong>{label}</strong><small>{description}</small></div>
+          <div className="preference-event"><strong>{label}</strong></div>
           <label><input type="checkbox" checked={pref.inAppEnabled} onChange={(e) => update(eventType, "inAppEnabled", e.target.checked)} /><span className="sr-only">In-app {label}</span></label>
           <label><input type="checkbox" checked={pref.emailEnabled} onChange={(e) => update(eventType, "emailEnabled", e.target.checked)} /><span className="sr-only">Email {label}</span></label>
         </div>;

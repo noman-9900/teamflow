@@ -67,8 +67,8 @@ export default function ProjectTasks() {
     } finally {
       setLoading(false);
     }
-  }, [endpoint, workspaceId, projectId, page, filters.status, filters.priority, debouncedSearch, showArchived, user?.id]);
-
+  }, [endpoint, workspaceId, projectId, page, filters, debouncedSearch, showArchived, user?.id]);
+  
   useEffect(() => {
     // Defer the initial request to the microtask queue so the effect does not
     // synchronously trigger state updates during React's effect flush.

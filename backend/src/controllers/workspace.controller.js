@@ -16,7 +16,8 @@ const createWorkspace = async (req, res) => {
 };
 
 const getWorkspaces = async (req, res) => {
-  const workspaces = await workspaceService.getWorkspaces(req.user.id);
+  const search = typeof req.query.search === "string" ? req.query.search.trim().slice(0, 100) : "";
+  const workspaces = await workspaceService.getWorkspaces(req.user.id, search);
 
   res.status(200).json({
     success: true,

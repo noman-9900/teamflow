@@ -84,7 +84,7 @@ const isPasswordValid = passwordRules.every(Boolean);
         </p>
 
         {error && <p className="error">{error}</p>}
-        {success && <p>{success}</p>}
+        {success && <p className="success" role="status">{success}</p>}
 
         <div className="auth-field">
           <label htmlFor="register-name">Full name</label>

@@ -25,6 +25,14 @@ const readPreferences = () => {
   }
 };
 
+const previewPreferences = (preferences) => {
+  const resolved = preferences.theme === "system"
+    ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    : preferences.theme;
+  document.documentElement.dataset.theme = resolved;
+  document.documentElement.dataset.density = preferences.density;
+};
+
 const applyPreferences = (preferences) => {
   const resolved = preferences.theme === "system"
     ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
@@ -68,11 +76,15 @@ export default function WebsiteSettings() {
   const dirty = preferences.theme !== saved.theme || preferences.density !== saved.density;
 
   useEffect(() => {
-    applyPreferences(readPreferences());
+    const persisted = readPreferences();
+    applyPreferences(persisted);
+    return () => applyPreferences(readPreferences());
   }, []);
 
   const updatePreference = (key, value) => {
-    setPreferences((current) => ({ ...current, [key]: value }));
+    const next = { ...preferences, [key]: value };
+    previewPreferences(next);
+    setPreferences(next);
     setSuccess("");
   };
 

@@ -1,12 +1,13 @@
 
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../api/axios";
 import Navbar from "../components/Navbar";
 import { useAuth } from "../context/AuthContext";
 
 export default function WorkspaceDetail() {
   const { workspaceId } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
 
   const [workspace, setWorkspace] = useState(null);
@@ -174,6 +175,21 @@ useEffect(() => {
     }
   };
 
+  const deleteCurrentWorkspace = async () => {
+    if (!isOwner) return;
+    const confirmed = window.confirm(
+      `Permanently delete workspace "${workspace?.name}" and all its projects, tasks, comments and attachments? This cannot be undone.`
+    );
+    if (!confirmed) return;
+    setError("");
+    try {
+      await api.delete(`/workspaces/${workspaceId}`);
+      navigate("/workspaces", { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.error?.message || "Could not delete workspace");
+    }
+  };
+
   const changeProjectLifecycle = async (project, action) => {
     if (action === "delete" && !window.confirm(`Delete project "${project.name}"? TeamFlow will archive it so it can be restored later.`)) return;
     setError(""); setMessage("");
@@ -214,7 +230,10 @@ useEffect(() => {
                 <h1>{workspace.name}</h1>
                 <p>{workspace.description || "Your shared space for projects and team collaboration."}</p>
               </div>
-              <span className={`role-badge ${isOwner ? "role-owner" : "role-member"}`}>{isOwner ? "Workspace owner" : "Workspace member"}</span>
+              <div className="workspace-heading-actions">
+                <span className={`role-badge ${isOwner ? "role-owner" : "role-member"}`}>{isOwner ? "Workspace owner" : "Workspace member"}</span>
+                {isOwner && <button type="button" className="button-danger" onClick={deleteCurrentWorkspace}>Delete workspace</button>}
+              </div>
             </div>
 
             <div className="workspace-quick-links">

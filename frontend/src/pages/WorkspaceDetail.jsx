@@ -183,7 +183,7 @@ useEffect(() => {
       } else {
         await api.patch(`/workspaces/${workspaceId}/projects/${project.id}/${action}`);
       }
-      setMessage(`Project ${action} operation completed successfully.`);
+      setMessage(action === "delete" ? "Project deleted and moved to archived projects." : `Project ${action} operation completed successfully.`);
       await loadData();
     } catch (err) {
       setError(err.response?.data?.error?.message || `Could not ${action} project`);

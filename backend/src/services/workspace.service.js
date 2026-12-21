@@ -31,13 +31,19 @@ const createWorkspace = async (userId, data) => {
   });
 };
 
-const getWorkspaces = async (userId) => {
-  return prisma.workspace.findMany({
-    where: {
-      memberships: {
-        some: { userId },
-      },
+const getWorkspaces = async (userId, search = "") => {
+  const where = {
+    memberships: {
+      some: { userId },
     },
+  };
+
+  if (search) {
+    where.name = { contains: search, mode: "insensitive" };
+  }
+
+  return prisma.workspace.findMany({
+    where,
     include: {
       memberships: {
         where: { userId },

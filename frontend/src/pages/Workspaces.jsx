@@ -9,6 +9,7 @@ export default function Workspaces() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -53,9 +54,11 @@ export default function Workspaces() {
   const createWorkspace = async (e) => {
     e.preventDefault();
     setError("");
+    setMessage("");
 
     try {
       await api.post("/workspaces", { name, description });
+      setMessage("Workspace created successfully.");
 
       setName("");
       setDescription("");
@@ -111,6 +114,7 @@ export default function Workspaces() {
         </section>
 
         {error && <p className="error" role="alert">{error}</p>}
+        {message && <p className="success" role="status">{message}</p>}
 
         <section className="workspace-list-section">
           <div className="section-heading workspace-list-toolbar">

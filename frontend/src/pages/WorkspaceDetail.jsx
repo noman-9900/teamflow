@@ -49,7 +49,7 @@ useEffect(() => {
     try {
       const [workspaceResponse, projectResponse] = await Promise.all([
         api.get(`/workspaces/${workspaceId}`),
-        api.get(`/workspaces/${workspaceId}/projects`, { params: { isArchived: showArchived } }),
+        api.get(`/workspaces/${workspaceId}/projects`, { params: { isArchived: showArchived, search: debouncedProjectSearch || undefined, limit: 100 } }),
       ]);
 
       if (active) {
@@ -265,11 +265,11 @@ useEffect(() => {
               </section>
             )}
 
+            <label className="search-field project-search-field">
+              <span className="sr-only">Search projects</span>
+              <input type="search" placeholder="Search projects..." value={projectSearch} onChange={(e) => setProjectSearch(e.target.value)} />
+            </label>
             {projects.length > 0 ? (
-              <label className="search-field project-search-field">
-                <span className="sr-only">Search projects</span>
-                <input type="search" placeholder="Search projects..." value={projectSearch} onChange={(e) => setProjectSearch(e.target.value)} />
-              </label>
               <div className="grid project-card-grid">
                 {projects.map((project) => (
                   <article className="workspace-card project-overview-card" key={project.id}>

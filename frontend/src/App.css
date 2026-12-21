@@ -1158,3 +1158,14 @@ body:has(.app-header) .dashboard-workspace-card > p {
   line-height: 1.55;
 }
 
+
+.workspace-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 680px) {
+  .workspace-heading-actions { justify-content: flex-start; }
+}

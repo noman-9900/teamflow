@@ -18,6 +18,8 @@ export default function WorkspaceDetail() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [showArchived, setShowArchived] = useState(false);
+  const [projectSearch, setProjectSearch] = useState("");
+  const visibleProjects = projects.filter((project) => ((project.name || "") + " " + (project.description || "")).toLowerCase().includes(projectSearch.trim().toLowerCase()));
   const currentMembership = workspace?.memberships?.find((item) => item.userId === user?.id);
   const isOwner = currentMembership?.role === "OWNER";
 
@@ -212,9 +214,12 @@ useEffect(() => {
 
             <div className="section-heading workspace-project-heading">
               <div><p className="eyebrow">DELIVERY</p><h2>Projects</h2></div>
-              <button type="button" className="button-secondary" onClick={() => setShowArchived((value) => !value)}>
-                {showArchived ? "View active projects" : "View archived projects"}
-              </button>
+              <div className="workspace-project-tools">
+                <input type="search" aria-label="Search projects" placeholder="Search projects..." value={projectSearch} onChange={(event) => setProjectSearch(event.target.value)} />
+                <button type="button" className="button-secondary" onClick={() => setShowArchived((value) => !value)}>
+                  {showArchived ? "View active projects" : "View archived projects"}
+                </button>
+              </div>
             </div>
 
             {isOwner && !showArchived && (
@@ -253,9 +258,9 @@ useEffect(() => {
               </section>
             )}
 
-            {projects.length > 0 ? (
+            {visibleProjects.length > 0 ? (
               <div className="grid project-card-grid">
-                {projects.map((project) => (
+                {visibleProjects.map((project) => (
                   <article className="workspace-card project-overview-card" key={project.id}>
                     <div className="project-card-top">
                       <span className="project-card-mark">P</span>
@@ -295,7 +300,7 @@ useEffect(() => {
             ) : (
               <div className="empty-state">
                 <h3>{showArchived ? "No archived projects" : "No projects yet"}</h3>
-                <p>{showArchived ? "Archived projects will appear here." : "Create a project to start organizing tasks and milestones."}</p>
+                <p>{projectSearch ? "No projects match your search. Try another keyword." : showArchived ? "Archived projects will appear here." : "Create a project to start organizing tasks and milestones."}</p>
               </div>
             )}
           </>

@@ -373,3 +373,31 @@ html[data-theme="dark"] .website-theme-preview-light { border-color: #59637a; }
   .website-settings-actions { width: 100%; }
   .website-settings-actions button { flex: 1; min-width: 0; padding: 9px 10px; font-size: 12px; }
 }
+
+
+/* Theme-aware settings surfaces and density previews. */
+:root[data-theme="dark"] .website-settings-heading,
+:root[data-theme="dark"] .website-settings-section {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .website-settings-heading p,
+:root[data-theme="dark"] .website-section-heading p { color: var(--ink-soft); }
+:root[data-theme="dark"] .website-density-illustration { background: #1b2233; border-color: var(--line); }
+:root[data-theme="dark"] .website-density-illustration i { background: #48536d; }
+:root[data-theme="dark"] .website-density-option { background: var(--surface-soft); border-color: var(--line); }
+:root[data-theme="dark"] .website-density-copy strong { color: var(--ink); }
+:root[data-theme="dark"] .website-density-copy small { color: var(--ink-soft); }
+:root[data-theme="dark"] .website-settings-success {
+  border-color: #514a83;
+  background: #302d50;
+  color: #d4ceff;
+}
+:root[data-theme="light"] .website-settings-success {
+  border-color: #c9c3f3;
+  background: #f0efff;
+  color: #40378f;
+}
+:root[data-density="compact"] .website-settings-section { padding: 18px; margin-bottom: 14px; }
+:root[data-density="compact"] .website-settings-heading { padding: 22px 24px; margin-bottom: 22px; }

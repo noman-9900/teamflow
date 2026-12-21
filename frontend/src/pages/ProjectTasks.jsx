@@ -253,7 +253,7 @@ export default function ProjectTasks() {
                 <td><span className={`priority priority-${task.priority.toLowerCase()}`}>{task.priority}</span></td>
                 <td>{canAssignTasks ? <select aria-label={`Assign ${task.title}`} disabled={busy} value={task.assignedToId || ""} onChange={(event) => assignTask(task, event.target.value)}><option value="">Unassigned</option>{members.map((member) => <option key={member.userId} value={member.userId}>{member.user.name}</option>)}</select> : task.assignedTo?.name || "Unassigned"}</td>
                 <td>{task.dueDate ? new Date(task.dueDate).toLocaleDateString() : "—"}</td>
-                <td>{canManageTasks && <div className="action-row">{!showArchived && <button type="button" className="button-secondary" disabled={busy} onClick={() => updateTask(task)}>Edit</button>}{showArchived ? <button type="button" className="button-secondary" disabled={busy} onClick={() => restoreTask(task)}>Restore</button> : <button type="button" className="button-danger" disabled={busy} onClick={() => archiveTask(task)}>Archive</button>}</div>}</td>
+                <td>{canManageTasks && <div className="action-row">{!showArchived && <button type="button" className="button-secondary" disabled={busy} onClick={() => updateTask(task)}>Edit</button>}{showArchived ? <button type="button" className="button-secondary" disabled={busy} onClick={() => restoreTask(task)}>Restore</button> : <button type="button" className="button-danger" disabled={busy} onClick={() => archiveTask(task)}>Delete</button>}</div>}</td>
               </tr>)}</tbody>
             </table></div>
           </section>

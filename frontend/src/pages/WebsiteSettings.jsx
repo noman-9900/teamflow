@@ -82,11 +82,9 @@ export default function WebsiteSettings() {
   }, []);
 
   const updatePreference = (key, value) => {
-    setPreferences((current) => {
-      const next = { ...current, [key]: value };
-      previewPreferences(next);
-      return next;
-    });
+    const next = { ...preferences, [key]: value };
+    previewPreferences(next);
+    setPreferences(next);
     setSuccess("");
   };
 

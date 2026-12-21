@@ -1073,3 +1073,16 @@ button { white-space: normal; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Search controls share the same responsive layout rhythm. */
+.workspace-search { display: block; width: min(100%, 280px); }
+.workspace-search input,
+.workspace-project-tools input { min-height: 40px; }
+.workspace-project-tools { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.workspace-project-tools input { width: min(280px, 100%); }
+@media (max-width: 680px) {
+  .workspace-search { width: 100%; }
+  .workspace-project-tools { width: 100%; flex-wrap: wrap; }
+  .workspace-project-tools input { flex: 1 1 180px; }
+}

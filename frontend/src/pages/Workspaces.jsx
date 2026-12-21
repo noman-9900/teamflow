@@ -10,6 +10,8 @@ export default function Workspaces() {
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const filteredWorkspaces = workspaces.filter((workspace) => ((workspace.name || "") + " " + (workspace.description || "")).toLowerCase().includes(search.trim().toLowerCase()));
 
   useEffect(() => {
     let active = true;
@@ -97,12 +99,13 @@ export default function Workspaces() {
         <section className="workspace-list-section">
           <div className="section-heading">
             <div><p className="eyebrow">ALL SPACES</p><h2>Your workspaces</h2></div>
+            <label className="workspace-search"><span className="sr-only">Search workspaces</span><input type="search" placeholder="Search workspaces..." value={search} onChange={(event) => setSearch(event.target.value)} /></label>
           </div>
           {loading ? (
             <p className="loading">Loading workspaces...</p>
-          ) : workspaces.length > 0 ? (
+          ) : filteredWorkspaces.length > 0 ? (
             <div className="grid">
-              {workspaces.map((workspace) => {
+              {filteredWorkspaces.map((workspace) => {
                 const role = workspace.memberships?.[0]?.role || "MEMBER";
                 return (
                   <Link className="workspace-card workspace-list-card" to={`/workspaces/${workspace.id}`} key={workspace.id}>

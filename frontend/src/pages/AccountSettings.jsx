@@ -215,9 +215,10 @@ export default function AccountSettings() {
         <section className="panel account-settings-card danger-zone">
           <h2>Delete account</h2>
           <p className="muted">
-            This permanently deletes your account. If you own workspaces,
-            ownership is transferred to the earliest-joined remaining member.
-            Workspaces without another member must be resolved before deletion.
+            This permanently deletes your account. Ownership of shared workspaces
+            is transferred to the earliest-joined remaining member. Any workspace
+            where you are the only member is deleted together with its projects,
+            tasks and related records.
           </p>
 
           <form onSubmit={deleteAccount} className="settings-form">

@@ -349,7 +349,11 @@ const deleteProject = async (workspaceId, projectId, userId) => {
   if (membership.role !== "OWNER") throw new ApiError(403, "Only workspace owners can delete projects");
   const project = await getProject(workspaceId, projectId);
   if (project.isArchived) throw new ApiError(400, "Project is already archived");
-  return prisma.project.update({ where: { id: projectId }, data: { isArchived: true } });
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.project.update({ where: { id: projectId }, data: { isArchived: true } });
+    await tx.activity.create({ data: { workspaceId, projectId, userId, action: "project_archived", entityType: "PROJECT", entityId: projectId } });
+    return updated;
+  });
 };
 const restoreProject = async (workspaceId, projectId, userId) => {
   const membership = await getMembership(workspaceId, userId);

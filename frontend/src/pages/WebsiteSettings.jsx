@@ -13,15 +13,17 @@ import "./WebsiteSettings.css";
 
 const STORAGE_KEY = "teamflow_preferences";
 
+const DEFAULT_PREFERENCES = { theme: "system", density: "comfortable" };
+
 const readPreferences = () => {
   try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     return {
-      theme: "system",
-      density: "comfortable",
-      ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"),
+      theme: ["light", "dark", "system"].includes(stored.theme) ? stored.theme : DEFAULT_PREFERENCES.theme,
+      density: ["comfortable", "compact"].includes(stored.density) ? stored.density : DEFAULT_PREFERENCES.density,
     };
   } catch {
-    return { theme: "system", density: "comfortable" };
+    return { ...DEFAULT_PREFERENCES };
   }
 };
 
@@ -95,7 +97,7 @@ export default function WebsiteSettings() {
   };
 
   const reset = () => {
-    const defaults = { theme: "system", density: "comfortable" };
+    const defaults = { ...DEFAULT_PREFERENCES };
     setPreferences(defaults);
     applyPreferences(defaults);
     setSaved(defaults);

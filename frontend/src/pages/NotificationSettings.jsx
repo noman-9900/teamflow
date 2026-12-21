@@ -3,11 +3,11 @@ import api from "../api/axios";
 import Navbar from "../components/Navbar";
 
 const events = [
-  ["TASK_ASSIGNED", "Task assigned", "When a task is assigned to you"],
-  ["COMMENT_MENTION", "Mentioned in a comment", "When a teammate mentions you"],
-  ["TASK_DUE_REMINDER", "Task due reminder", "A reminder before a task deadline"],
-  ["WORKSPACE_INVITATION", "Workspace invitation", "When you receive a workspace invitation"],
-  ["PROJECT_UPDATED", "Project updates", "Important changes in your projects"],
+  ["TASK_ASSIGNED", "Task assigned"],
+  ["COMMENT_MENTION", "Mentioned in a comment"],
+  ["TASK_DUE_REMINDER", "Task due reminder"],
+  ["WORKSPACE_INVITATION", "Workspace invitation"],
+  ["PROJECT_UPDATED", "Project updates"],
 ];
 
 const defaults = Object.fromEntries(events.map(([key]) => [key, { inAppEnabled: true, emailEnabled: true }]));

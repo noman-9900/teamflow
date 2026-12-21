@@ -20,6 +20,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import ProjectPermissions from "./pages/ProjectPermissions";
 import MyTasks from "./pages/MyTasks";
+import MyProjects from "./pages/MyProjects";
 import Notifications from "./pages/Notifications";
 import NotificationSettings from "./pages/NotificationSettings";
 import ActivityFeed from "./pages/ActivityFeed";
@@ -51,6 +52,7 @@ function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route path="/invitations/accept" element={<AcceptInvitation />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/my-projects" element={<MyProjects />} />
         <Route path="/my-tasks" element={<MyTasks />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/settings/notifications" element={<NotificationSettings />} />

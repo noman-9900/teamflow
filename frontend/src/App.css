@@ -964,3 +964,99 @@ button { white-space: normal; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Unified theme and layout density for create forms, search controls and content. */
+.workspace-create-panel,
+.create-task-panel,
+.manager-assignment-panel,
+.inline-form {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.workspace-create-panel .inline-form {
+  background: transparent;
+}
+.workspace-create-panel input,
+.workspace-create-panel select,
+.create-task-panel input,
+.create-task-panel select,
+.create-task-panel textarea,
+.manager-assignment-panel select {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.create-task-panel .task-form label,
+.workspace-create-panel label {
+  color: var(--ink);
+  font-size: 13px;
+}
+.create-task-panel .task-form input,
+.create-task-panel .task-form select,
+.create-task-panel .task-form textarea {
+  font-size: 14px;
+}
+.search-field { display: block; width: min(320px, 100%); }
+.search-field input { min-height: 40px; }
+.workspace-list-toolbar { align-items: end; }
+.workspace-list-card-shell { display: grid; gap: 9px; min-width: 0; }
+.workspace-delete-button { justify-self: end; }
+.project-search-field { margin: 0 0 14px auto; }
+.project-card-grid { margin-top: 0; }
+
+/* Compact density is an actual app-wide layout mode, not only a preview. */
+html[data-density="compact"] .panel { margin-top: 12px; margin-bottom: 12px; padding: 16px; }
+html[data-density="compact"] .stat-card,
+html[data-density="compact"] .workspace-card,
+html[data-density="compact"] .project-progress-card,
+html[data-density="compact"] .kanban-task { padding: 14px; }
+html[data-density="compact"] .dashboard-stats,
+html[data-density="compact"] .dashboard-workspace-grid,
+html[data-density="compact"] .project-progress-grid,
+html[data-density="compact"] .grid,
+html[data-density="compact"] .kanban-board { gap: 9px; }
+html[data-density="compact"] .dashboard-section { margin-top: 24px; margin-bottom: 24px; }
+html[data-density="compact"] .section-heading { margin-top: 18px; margin-bottom: 12px; }
+html[data-density="compact"] .workspace-quick-links { gap: 8px; margin-top: 14px; margin-bottom: 22px; }
+html[data-density="compact"] .create-task-panel .task-form,
+html[data-density="compact"] .inline-form { gap: 8px; }
+html[data-density="compact"] .app-content-page { padding-bottom: 34px; }
+
+/* Improve small but important text consistency without inflating metadata. */
+body:has(.app-header) { font-size: 14px; }
+body:has(.app-header) label { font-size: 13px; }
+body:has(.app-header) .muted,
+body:has(.app-header) .workspace-card > p,
+body:has(.app-header) .dashboard-workspace-card > p { font-size: 13px; line-height: 1.55; }
+body:has(.app-header) .eyebrow { font-size: 10px; }
+
+/* Dark mode keeps form panels and search fields on the same slate surfaces. */
+html[data-theme="dark"] .workspace-create-panel,
+html[data-theme="dark"] .create-task-panel,
+html[data-theme="dark"] .manager-assignment-panel,
+html[data-theme="dark"] .inline-form,
+html[data-theme="dark"] .workspace-total {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+html[data-theme="dark"] .workspace-create-panel .inline-form { background: transparent; }
+html[data-theme="dark"] .workspace-create-panel input,
+html[data-theme="dark"] .create-task-panel input,
+html[data-theme="dark"] .create-task-panel select,
+html[data-theme="dark"] .create-task-panel textarea,
+html[data-theme="dark"] .manager-assignment-panel select {
+  background: #171e2e;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+html[data-theme="dark"] .create-task-panel .task-form label,
+html[data-theme="dark"] .workspace-create-panel label { color: var(--ink); }
+
+@media (max-width: 680px) {
+  .workspace-list-toolbar { align-items: stretch; flex-direction: column; }
+  .search-field, .project-search-field { width: 100%; }
+  .project-search-field { margin-left: 0; }
+}

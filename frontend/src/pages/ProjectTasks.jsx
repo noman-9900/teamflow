@@ -25,6 +25,7 @@ export default function ProjectTasks() {
   const [canManageTasks, setCanManageTasks] = useState(false);
   const [form, setForm] = useState(initialForm);
   const [filters, setFilters] = useState({ search: "", status: "", priority: "" });
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [view, setView] = useState("board");
   const [showArchived, setShowArchived] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -35,11 +36,16 @@ export default function ProjectTasks() {
 
   const endpoint = `/workspaces/${workspaceId}/projects/${projectId}/tasks`;
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(filters.search.trim()), 350);
+    return () => window.clearTimeout(timer);
+  }, [filters.search]);
+
   const load = useCallback(async () => {
     setError("");
     setLoading(true);
     try {
-      const params = { page, limit: 100, includeArchived: showArchived, ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)) };
+      const params = { page, limit: 100, includeArchived: showArchived, ...Object.fromEntries(Object.entries({ ...filters, search: debouncedSearch }).filter(([, value]) => value)) };
       const [taskRes, memberRes, permissionRes, projectRes] = await Promise.all([
         api.get(endpoint, { params }),
         api.get(`/workspaces/${workspaceId}/members`),
@@ -61,7 +67,7 @@ export default function ProjectTasks() {
     } finally {
       setLoading(false);
     }
-  }, [endpoint, workspaceId, projectId, page, filters, showArchived, user?.id]);
+  }, [endpoint, workspaceId, projectId, page, filters.status, filters.priority, debouncedSearch, showArchived, user?.id]);
 
   useEffect(() => {
     // Defer the initial request to the microtask queue so the effect does not
@@ -123,11 +129,11 @@ export default function ProjectTasks() {
   };
 
   const archiveTask = async (task) => {
-    if (!window.confirm(`Archive task "${task.title}"? It can be recovered within 30 days.`)) return;
+    if (!window.confirm(`Delete task "${task.title}"? It will be moved to archived tasks and can be recovered within 30 days.`)) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      await api.patch(`${endpoint}/${task.id}/archive`);
-      setMessage("Task archived."); await load();
+      await api.delete(`${endpoint}/${task.id}`);
+      setMessage("Task deleted and moved to archived tasks."); await load();
     } catch (err) { setError(err.response?.data?.error?.message || "Could not archive task."); }
     finally { setBusy(false); }
   };
@@ -182,7 +188,7 @@ export default function ProjectTasks() {
       )}
       {canManageTasks && <div className="task-card-actions">
         {!showArchived && <button type="button" className="button-secondary" disabled={busy} onClick={() => updateTask(task)}>Edit</button>}
-        {showArchived ? <button type="button" className="button-secondary" disabled={busy} onClick={() => restoreTask(task)}>Restore</button> : <button type="button" className="button-danger" disabled={busy} onClick={() => archiveTask(task)}>Archive</button>}
+        {showArchived ? <button type="button" className="button-secondary" disabled={busy} onClick={() => restoreTask(task)}>Restore</button> : <button type="button" className="button-danger" disabled={busy} onClick={() => archiveTask(task)}>Delete</button>}
       </div>}
     </article>
   );

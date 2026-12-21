@@ -1,6 +1,8 @@
 
 const prisma = require("../config/prisma");
 const ApiError = require("../utils/ApiError");
+const fs = require("fs/promises");
+const logger = require("../config/logger");
 
 const getMembership = async (workspaceId, userId) => {
   return prisma.workspaceMembership.findUnique({
@@ -31,13 +33,19 @@ const createWorkspace = async (userId, data) => {
   });
 };
 
-const getWorkspaces = async (userId) => {
-  return prisma.workspace.findMany({
-    where: {
-      memberships: {
-        some: { userId },
-      },
+const getWorkspaces = async (userId, search = "") => {
+  const where = {
+    memberships: {
+      some: { userId },
     },
+  };
+
+  if (search) {
+    where.name = { contains: search, mode: "insensitive" };
+  }
+
+  return prisma.workspace.findMany({
+    where,
     include: {
       memberships: {
         where: { userId },
@@ -118,9 +126,20 @@ const deleteWorkspace = async (workspaceId, userId) => {
     throw new ApiError(403, "Only workspace owners can delete workspace");
   }
 
-  return prisma.workspace.delete({
+  const attachments = await prisma.taskAttachment.findMany({
+    where: { task: { workspaceId } },
+    select: { filePath: true },
+  });
+
+  const deleted = await prisma.workspace.delete({
     where: { id: workspaceId },
   });
+
+  await Promise.all(attachments.map(({ filePath }) => fs.unlink(filePath).catch((error) => {
+    logger.warn("Could not remove an attachment while deleting a workspace", { workspaceId, filePath, message: error.message });
+  })));
+
+  return deleted;
 };
 
 module.exports = {

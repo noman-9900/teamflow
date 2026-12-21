@@ -10,13 +10,21 @@ export default function Workspaces() {
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     let active = true;
 
     const fetchWorkspaces = async () => {
       try {
-        const response = await api.get("/workspaces");
+        const response = await api.get("/workspaces", { params: { search: debouncedSearch || undefined } });
 
         if (active) {
           setWorkspaces(response.data.data.workspaces);
@@ -40,7 +48,7 @@ export default function Workspaces() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [debouncedSearch, refreshKey]);
 
   const createWorkspace = async (e) => {
     e.preventDefault();
@@ -52,13 +60,23 @@ export default function Workspaces() {
       setName("");
       setDescription("");
 
-      const response = await api.get("/workspaces");
-      setWorkspaces(response.data.data.workspaces);
+      setRefreshKey((value) => value + 1);
     } catch (err) {
       setError(
         err.response?.data?.error?.message ||
           "Could not create workspace"
       );
+    }
+  };
+
+  const deleteWorkspace = async (workspace) => {
+    if (!window.confirm(`Delete workspace "${workspace.name}" and all of its projects, tasks and related records? This cannot be undone.`)) return;
+    setError("");
+    try {
+      await api.delete(`/workspaces/${workspace.id}`);
+      setWorkspaces((current) => current.filter((item) => item.id !== workspace.id));
+    } catch (err) {
+      setError(err.response?.data?.error?.message || "Could not delete workspace");
     }
   };
 
@@ -95,8 +113,12 @@ export default function Workspaces() {
         {error && <p className="error" role="alert">{error}</p>}
 
         <section className="workspace-list-section">
-          <div className="section-heading">
+          <div className="section-heading workspace-list-toolbar">
             <div><p className="eyebrow">ALL SPACES</p><h2>Your workspaces</h2></div>
+            <label className="search-field">
+              <span className="sr-only">Search workspaces</span>
+              <input type="search" placeholder="Search workspaces..." value={search} onChange={(e) => setSearch(e.target.value)} />
+            </label>
           </div>
           {loading ? (
             <p className="loading">Loading workspaces...</p>
@@ -105,7 +127,8 @@ export default function Workspaces() {
               {workspaces.map((workspace) => {
                 const role = workspace.memberships?.[0]?.role || "MEMBER";
                 return (
-                  <Link className="workspace-card workspace-list-card" to={`/workspaces/${workspace.id}`} key={workspace.id}>
+                  <article className="workspace-list-card-shell" key={workspace.id}>
+                  <Link className="workspace-card workspace-list-card" to={`/workspaces/${workspace.id}`}>
                     <div className="workspace-list-card-top">
                       <span className="workspace-avatar">{workspace.name?.trim()?.charAt(0)?.toUpperCase() || "W"}</span>
                       <span className={`role-badge ${role === "OWNER" ? "role-owner" : "role-member"}`}>{role === "OWNER" ? "Owner" : "Member"}</span>
@@ -117,13 +140,15 @@ export default function Workspaces() {
                       <span>Open workspace <span aria-hidden="true">→</span></span>
                     </div>
                   </Link>
+                  {role === "OWNER" && <button type="button" className="button-danger workspace-delete-button" onClick={() => deleteWorkspace(workspace)}>Delete workspace</button>}
+                </article>
                 );
               })}
             </div>
           ) : (
             <div className="empty-state">
-              <h3>No workspaces yet</h3>
-              <p>Create your first workspace to bring your team and projects together.</p>
+              <h3>{search.trim() ? "No matching workspaces" : "No workspaces yet"}</h3>
+              <p>{search.trim() ? "Try another workspace name." : "Create your first workspace to bring your team and projects together."}</p>
             </div>
           )}
         </section>

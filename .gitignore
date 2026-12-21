@@ -2,8 +2,7 @@ node_modules/
 **/node_modules/
 .env
 .env.*
-!**/.env.example
-!**/.env.test.example
+**/.env.test
 **/dist/
 **/coverage/
 **/uploads/

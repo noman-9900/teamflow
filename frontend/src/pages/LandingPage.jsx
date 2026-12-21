@@ -3,7 +3,7 @@ import "../landing.css";
 import { Link } from "react-router-dom";
 import {
   ArrowRight, BarChart3, Check, CheckCircle2,
-  Layers3, Menu, MessageSquare, ShieldCheck, UsersRound, X, Zap,
+  Layers3, Menu, ShieldCheck, UsersRound, X, Zap,
 } from "lucide-react";
 
 function ProductPreview() {

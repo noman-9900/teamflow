@@ -4,6 +4,7 @@ const ApiError = require("../utils/ApiError");
 const { randomBytes, createHash } = require("crypto");
 const sendEmail = require("../utils/sendEmail");
 const logger = require("../config/logger");
+const fs = require("fs/promises");
 async function getProfile(userId) {
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true, emailVerifiedAt: true, createdAt: true, updatedAt: true } });
   if (!user) throw new ApiError(404, "User not found");
@@ -16,13 +17,25 @@ async function deleteAccount(userId, password) {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) throw new ApiError(401, "Password confirmation failed");
   const owned = await prisma.workspaceMembership.findMany({ where: { userId, role: "OWNER" }, include: { workspace: { include: { memberships: { where: { userId: { not: userId } }, orderBy: { joinedAt: "asc" } } } } } });
-  for (const membership of owned) {
-    if (membership.workspace.memberships.length === 0) throw new ApiError(409, `Transfer ownership or remove workspace "${membership.workspace.name}" before deleting your account`);
-  }
+  const workspacesToDelete = owned.filter((membership) => membership.workspace.memberships.length === 0).map((membership) => membership.workspaceId);
+  const attachmentsToDelete = workspacesToDelete.length
+    ? await prisma.taskAttachment.findMany({ where: { task: { workspaceId: { in: workspacesToDelete } } }, select: { filePath: true } })
+    : [];
+
   await prisma.$transaction(async (tx) => {
     for (const membership of owned) {
       const successor = membership.workspace.memberships[0];
-      await tx.workspaceMembership.update({ where: { workspaceId_userId: { workspaceId: membership.workspaceId, userId: successor.userId } }, data: { role: "OWNER" } });
+
+      if (successor) {
+        await tx.workspaceMembership.update({
+          where: { workspaceId_userId: { workspaceId: membership.workspaceId, userId: successor.userId } },
+          data: { role: "OWNER" },
+        });
+      } else {
+        // A workspace with no remaining members belongs to the deleting account.
+        // Remove it and its dependent records in the same transaction.
+        await tx.workspace.delete({ where: { id: membership.workspaceId } });
+      }
     }
     // Anonymize historical references before deleting the user and cascading credentials/sessions.
     await tx.comment.updateMany({ where: { authorId: userId }, data: { authorId: null } });
@@ -34,6 +47,13 @@ async function deleteAccount(userId, password) {
     await tx.workspaceInvitation.updateMany({ where: { acceptedById: userId }, data: { acceptedById: null } });
     await tx.user.delete({ where: { id: userId } });
   });
+
+  // Database cascades remove attachment metadata; remove the matching stored
+  // files only after the transaction commits successfully.
+  await Promise.all(attachmentsToDelete.map(({ filePath }) => fs.unlink(filePath).catch((error) => {
+    logger.warn("Could not remove an attachment while deleting an owned workspace", { filePath, message: error.message });
+  })));
+
   return { deleted: true };
 }
 

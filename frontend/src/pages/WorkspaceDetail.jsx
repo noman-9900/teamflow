@@ -18,6 +18,8 @@ export default function WorkspaceDetail() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [showArchived, setShowArchived] = useState(false);
+  const [projectSearch, setProjectSearch] = useState("");
+  const [debouncedProjectSearch, setDebouncedProjectSearch] = useState("");
   const currentMembership = workspace?.memberships?.find((item) => item.userId === user?.id);
   const isOwner = currentMembership?.role === "OWNER";
 
@@ -25,7 +27,7 @@ export default function WorkspaceDetail() {
     try {
       const [workspaceResponse, projectResponse] = await Promise.all([
         api.get(`/workspaces/${workspaceId}`),
-        api.get(`/workspaces/${workspaceId}/projects`, { params: { isArchived: showArchived } }),
+        api.get(`/workspaces/${workspaceId}/projects`, { params: { isArchived: showArchived, search: debouncedProjectSearch || undefined, limit: 100 } }),
       ]);
 
       setWorkspace(workspaceResponse.data.data.workspace);
@@ -47,7 +49,7 @@ useEffect(() => {
     try {
       const [workspaceResponse, projectResponse] = await Promise.all([
         api.get(`/workspaces/${workspaceId}`),
-        api.get(`/workspaces/${workspaceId}/projects`, { params: { isArchived: showArchived } }),
+        api.get(`/workspaces/${workspaceId}/projects`, { params: { isArchived: showArchived, search: debouncedProjectSearch || undefined, limit: 100 } }),
       ]);
 
       if (active) {
@@ -73,8 +75,13 @@ useEffect(() => {
   return () => {
     active = false;
   };
-}, [workspaceId, showArchived]);
+}, [workspaceId, showArchived, debouncedProjectSearch]);
 
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedProjectSearch(projectSearch.trim()), 350);
+    return () => window.clearTimeout(timer);
+  }, [projectSearch]);
 
   const createProject = async (e) => {
     e.preventDefault();
@@ -168,10 +175,15 @@ useEffect(() => {
   };
 
   const changeProjectLifecycle = async (project, action) => {
+    if (action === "delete" && !window.confirm(`Delete project "${project.name}"? TeamFlow will archive it so it can be restored later.`)) return;
     setError(""); setMessage("");
     try {
-      await api.patch(`/workspaces/${workspaceId}/projects/${project.id}/${action}`);
-      setMessage(`Project ${action} operation completed successfully.`);
+      if (action === "delete") {
+        await api.delete(`/workspaces/${workspaceId}/projects/${project.id}`);
+      } else {
+        await api.patch(`/workspaces/${workspaceId}/projects/${project.id}/${action}`);
+      }
+      setMessage(action === "delete" ? "Project deleted and moved to archived projects." : `Project ${action} operation completed successfully.`);
       await loadData();
     } catch (err) {
       setError(err.response?.data?.error?.message || `Could not ${action} project`);
@@ -253,6 +265,10 @@ useEffect(() => {
               </section>
             )}
 
+            <label className="search-field project-search-field">
+              <span className="sr-only">Search projects</span>
+              <input type="search" placeholder="Search projects..." value={projectSearch} onChange={(e) => setProjectSearch(e.target.value)} />
+            </label>
             {projects.length > 0 ? (
               <div className="grid project-card-grid">
                 {projects.map((project) => (
@@ -285,7 +301,9 @@ useEffect(() => {
                           </>
                         )}
                         {!project.isArchived && project.status === "ACTIVE" && <button type="button" className="button-secondary" onClick={() => changeProjectLifecycle(project, "complete")}>Complete</button>}
-                        {!project.isArchived && <button type="button" className="button-danger" onClick={() => changeProjectLifecycle(project, "archive")}>Archive</button>}
+                        {!project.isArchived && (isOwner
+                          ? <button type="button" className="button-danger" onClick={() => changeProjectLifecycle(project, "delete")}>Delete project</button>
+                          : <button type="button" className="button-danger" onClick={() => changeProjectLifecycle(project, "archive")}>Archive</button>)}
                         {project.isArchived && <button type="button" onClick={() => changeProjectLifecycle(project, "restore")}>Restore project</button>}
                       </div>
                     )}
@@ -294,8 +312,8 @@ useEffect(() => {
               </div>
             ) : (
               <div className="empty-state">
-                <h3>{showArchived ? "No archived projects" : "No projects yet"}</h3>
-                <p>{showArchived ? "Archived projects will appear here." : "Create a project to start organizing tasks and milestones."}</p>
+                <h3>{projectSearch.trim() ? "No matching projects" : showArchived ? "No archived projects" : "No projects yet"}</h3>
+                <p>{projectSearch.trim() ? "Try another project name." : showArchived ? "Archived projects will appear here." : "Create a project to start organizing tasks and milestones."}</p>
               </div>
             )}
           </>

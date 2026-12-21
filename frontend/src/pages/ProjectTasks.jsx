@@ -25,6 +25,12 @@ export default function ProjectTasks() {
   const [canManageTasks, setCanManageTasks] = useState(false);
   const [form, setForm] = useState(initialForm);
   const [filters, setFilters] = useState({ search: "", status: "", priority: "" });
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => setDebouncedSearch(filters.search.trim()), 400);
+    return () => window.clearTimeout(timeoutId);
+  }, [filters.search]);
   const [view, setView] = useState("board");
   const [showArchived, setShowArchived] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -39,7 +45,7 @@ export default function ProjectTasks() {
     setError("");
     setLoading(true);
     try {
-      const params = { page, limit: 100, includeArchived: showArchived, ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)) };
+      const params = { page, limit: 100, includeArchived: showArchived, ...(debouncedSearch ? { search: debouncedSearch } : {}), ...Object.fromEntries(Object.entries(filters).filter(([key, value]) => key !== "search" && value)) };
       const [taskRes, memberRes, permissionRes, projectRes] = await Promise.all([
         api.get(endpoint, { params }),
         api.get(`/workspaces/${workspaceId}/members`),
@@ -61,7 +67,7 @@ export default function ProjectTasks() {
     } finally {
       setLoading(false);
     }
-  }, [endpoint, workspaceId, projectId, page, filters, showArchived, user?.id]);
+  }, [endpoint, workspaceId, projectId, page, filters.status, filters.priority, debouncedSearch, showArchived, user?.id]);
 
   useEffect(() => {
     // Defer the initial request to the microtask queue so the effect does not

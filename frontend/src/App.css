@@ -1169,3 +1169,190 @@ body:has(.app-header) .dashboard-workspace-card > p {
 @media (max-width: 680px) {
   .workspace-heading-actions { justify-content: flex-start; }
 }
+
+
+/* Accessible feedback colors: semantic in light and dark appearance. */
+:root {
+  --feedback-error-bg: #fff0f2;
+  --feedback-error-border: #f0c9cd;
+  --feedback-error-text: #9f2938;
+  --feedback-success-bg: #eaf7f0;
+  --feedback-success-border: #bfe5d0;
+  --feedback-success-text: #176b4c;
+}
+html[data-theme="dark"] {
+  --feedback-error-bg: #3b252f;
+  --feedback-error-border: #70404d;
+  --feedback-error-text: #ffb0ba;
+  --feedback-success-bg: #203b35;
+  --feedback-success-border: #376454;
+  --feedback-success-text: #9be2c0;
+}
+.error, .success {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 14px 0;
+  padding: 12px 15px;
+  border: 1px solid;
+  border-radius: 10px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+.error {
+  border-color: var(--feedback-error-border);
+  background: var(--feedback-error-bg);
+  color: var(--feedback-error-text);
+}
+.success {
+  border-color: var(--feedback-success-border);
+  background: var(--feedback-success-bg);
+  color: var(--feedback-success-text);
+}
+.auth-card .error {
+  border-color: #f0c9cd;
+  background: #fff0f2;
+  color: #9f2938;
+}
+.auth-card .success {
+  border-color: #bfe5d0;
+  background: #eaf7f0;
+  color: #176b4c;
+}
+
+/* Personal projects overview. */
+.my-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 16px;
+}
+.my-project-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 21px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.my-project-card:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.my-project-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.project-card-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.project-status-pill {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 750;
+}
+.project-status-pill.is-completed {
+  border-color: var(--feedback-success-border);
+  background: var(--feedback-success-bg);
+  color: var(--feedback-success-text);
+}
+.my-project-card h2 { margin: 18px 0 7px; font-size: 17px; }
+.my-project-card > p { flex: 1; min-height: 42px; margin: 0; color: var(--ink-soft); font-size: 13px; }
+.my-project-card-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 650;
+}
+.my-project-card-footer span:last-child { color: var(--accent); white-space: nowrap; }
+
+/* Layout density is applied consistently to the whole signed-in application. */
+html[data-density="comfortable"] body:has(.app-header) .container { padding-bottom: 64px; }
+html[data-density="comfortable"] .panel,
+html[data-density="comfortable"] .account-settings-card { padding: 27px; }
+html[data-density="comfortable"] .stat-card,
+html[data-density="comfortable"] .workspace-card,
+html[data-density="comfortable"] .dashboard-workspace-card,
+html[data-density="comfortable"] .project-progress-card,
+html[data-density="comfortable"] .my-task-row,
+html[data-density="comfortable"] .my-project-card,
+html[data-density="comfortable"] .kanban-task { padding: 22px; }
+html[data-density="comfortable"] .dashboard-stats,
+html[data-density="comfortable"] .dashboard-workspace-grid,
+html[data-density="comfortable"] .project-progress-grid,
+html[data-density="comfortable"] .grid,
+html[data-density="comfortable"] .project-card-grid,
+html[data-density="comfortable"] .my-project-grid,
+html[data-density="comfortable"] .my-task-list,
+html[data-density="comfortable"] .kanban-board { gap: 17px; }
+html[data-density="comfortable"] .dashboard-section { margin-top: 42px; margin-bottom: 42px; }
+html[data-density="comfortable"] .page-heading { margin-bottom: 32px; }
+html[data-density="comfortable"] .inline-form,
+html[data-density="comfortable"] .create-task-panel .task-form { gap: 15px; }
+html[data-density="comfortable"] .inline-form,
+html[data-density="comfortable"] .create-task-panel { padding: 23px; }
+html[data-density="comfortable"] .inline-form input,
+html[data-density="comfortable"] .inline-form select,
+html[data-density="comfortable"] .create-task-panel input,
+html[data-density="comfortable"] .create-task-panel select,
+html[data-density="comfortable"] .create-task-panel textarea { min-height: 45px; padding: 11px 13px; }
+html[data-density="comfortable"] .sidebar-link { min-height: 46px; }
+html[data-density="comfortable"] .section-heading { margin-bottom: 20px; }
+
+html[data-density="compact"] body:has(.app-header) .container { padding-bottom: 30px; }
+html[data-density="compact"] .panel,
+html[data-density="compact"] .account-settings-card { padding: 14px !important; }
+html[data-density="compact"] .stat-card,
+html[data-density="compact"] .workspace-card,
+html[data-density="compact"] .dashboard-workspace-card,
+html[data-density="compact"] .project-progress-card,
+html[data-density="compact"] .my-task-row,
+html[data-density="compact"] .my-project-card,
+html[data-density="compact"] .kanban-task { padding: 13px !important; }
+html[data-density="compact"] .dashboard-stats,
+html[data-density="compact"] .dashboard-workspace-grid,
+html[data-density="compact"] .project-progress-grid,
+html[data-density="compact"] .grid,
+html[data-density="compact"] .project-card-grid,
+html[data-density="compact"] .my-project-grid,
+html[data-density="compact"] .my-task-list,
+html[data-density="compact"] .kanban-board { gap: 8px !important; }
+html[data-density="compact"] .dashboard-section { margin-top: 22px; margin-bottom: 22px; }
+html[data-density="compact"] .page-heading { margin-bottom: 17px; }
+html[data-density="compact"] .inline-form,
+html[data-density="compact"] .create-task-panel .task-form { gap: 7px !important; }
+html[data-density="compact"] .inline-form,
+html[data-density="compact"] .create-task-panel { padding: 12px !important; }
+html[data-density="compact"] .inline-form input,
+html[data-density="compact"] .inline-form select,
+html[data-density="compact"] .create-task-panel input,
+html[data-density="compact"] .create-task-panel select,
+html[data-density="compact"] .create-task-panel textarea { min-height: 35px; padding: 7px 9px; }
+html[data-density="compact"] .sidebar-link { min-height: 37px; }
+html[data-density="compact"] .section-heading { margin-bottom: 10px; }
+html[data-density="compact"] .my-project-card h2 { margin-top: 11px; }
+html[data-density="compact"] .my-project-card-footer { margin-top: 11px; padding-top: 9px; }
+
+@media (max-width: 680px) {
+  .my-project-grid { grid-template-columns: 1fr; }
+  .my-project-card-footer { flex-wrap: wrap; }
+}

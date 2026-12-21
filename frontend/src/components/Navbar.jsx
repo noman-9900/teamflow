@@ -1,4 +1,4 @@
-import { Bell, CheckSquare, ChevronRight, Layers3, LayoutDashboard, Menu, Settings2, SlidersHorizontal, UserRound, X } from "lucide-react";
+import { Bell, CheckSquare, ChevronRight, Layers3, LayoutDashboard, Menu, Settings2, SlidersHorizontal, UserRound, X, FolderKanban } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -6,8 +6,9 @@ import api from "../api/axios";
 
 const links = [
   { to: "/dashboard", label: "Overview", Icon: LayoutDashboard, section: "WORKSPACE" },
-  { to: "/my-tasks", label: "My tasks", Icon: CheckSquare, section: "WORKSPACE" },
-  { to: "/workspaces", label: "Workspaces", Icon: Layers3, section: "WORKSPACE" },
+  { to: "/workspaces", label: "My Workspaces", Icon: Layers3, section: "WORKSPACE" },
+  { to: "/my-projects", label: "My Projects", Icon: FolderKanban, section: "WORKSPACE" },
+  { to: "/my-tasks", label: "My Tasks", Icon: CheckSquare, section: "WORKSPACE" },
   { to: "/notifications", label: "Inbox", Icon: Bell, section: "PERSONAL" },
   { to: "/settings/notifications", label: "Notifications", Icon: Settings2, section: "PERSONAL" },
   { to: "/settings/account", label: "Personal account", Icon: UserRound, section: "PERSONAL" },
@@ -16,8 +17,9 @@ const links = [
 
 function pageTitle(pathname) {
   if (pathname === "/dashboard") return "Overview";
-  if (pathname === "/my-tasks") return "My tasks";
-  if (pathname === "/workspaces") return "Workspaces";
+  if (pathname === "/my-tasks") return "My Tasks";
+  if (pathname === "/my-projects") return "My Projects";
+  if (pathname === "/workspaces") return "My Workspaces";
   if (pathname === "/notifications") return "Inbox";
   if (pathname === "/settings/notifications") return "Notification settings";
   if (pathname === "/settings/account") return "Personal account";

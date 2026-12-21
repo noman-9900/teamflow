@@ -61,10 +61,10 @@
   gap: 9px;
   margin: -14px 0 22px;
   padding: 12px 15px;
-  border: 1px solid #bfe5d0;
+  border: 1px solid var(--feedback-success-border);
   border-radius: 11px;
-  background: var(--success-soft);
-  color: #19734f;
+  background: var(--feedback-success-bg);
+  color: var(--feedback-success-text);
   font-size: 13px;
   font-weight: 650;
 }
@@ -373,3 +373,21 @@ html[data-theme="dark"] .website-theme-preview-light { border-color: #59637a; }
   .website-settings-actions { width: 100%; }
   .website-settings-actions button { flex: 1; min-width: 0; padding: 9px 10px; font-size: 12px; }
 }
+
+
+/* Settings controls also reflect the selected application density. */
+html[data-density="comfortable"] .website-settings-section { padding: 30px; margin-bottom: 26px; }
+html[data-density="comfortable"] .website-theme-grid,
+html[data-density="comfortable"] .website-density-grid { gap: 18px; }
+html[data-density="comfortable"] .website-theme-option,
+html[data-density="comfortable"] .website-density-option { padding: 16px; }
+html[data-density="comfortable"] .website-section-heading { margin-bottom: 26px; }
+html[data-density="compact"] .website-settings-section { padding: 16px; margin-bottom: 13px; }
+html[data-density="compact"] .website-theme-grid,
+html[data-density="compact"] .website-density-grid { gap: 9px; }
+html[data-density="compact"] .website-theme-option,
+html[data-density="compact"] .website-density-option { padding: 9px; }
+html[data-density="compact"] .website-section-heading { margin-bottom: 12px; }
+html[data-density="compact"] .website-settings-heading { margin-bottom: 18px; padding: 20px; }
+html[data-density="compact"] .website-settings-footer { margin-top: 15px; padding: 12px 14px; }
+

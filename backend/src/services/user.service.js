@@ -4,6 +4,7 @@ const ApiError = require("../utils/ApiError");
 const { randomBytes, createHash } = require("crypto");
 const sendEmail = require("../utils/sendEmail");
 const logger = require("../config/logger");
+const fs = require("fs/promises");
 async function getProfile(userId) {
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, name: true, email: true, emailVerifiedAt: true, createdAt: true, updatedAt: true } });
   if (!user) throw new ApiError(404, "User not found");
@@ -16,6 +17,11 @@ async function deleteAccount(userId, password) {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) throw new ApiError(401, "Password confirmation failed");
   const owned = await prisma.workspaceMembership.findMany({ where: { userId, role: "OWNER" }, include: { workspace: { include: { memberships: { where: { userId: { not: userId } }, orderBy: { joinedAt: "asc" } } } } } });
+  const workspacesToDelete = owned.filter((membership) => membership.workspace.memberships.length === 0).map((membership) => membership.workspaceId);
+  const attachmentsToDelete = workspacesToDelete.length
+    ? await prisma.taskAttachment.findMany({ where: { task: { workspaceId: { in: workspacesToDelete } } }, select: { filePath: true } })
+    : [];
+
   await prisma.$transaction(async (tx) => {
     for (const membership of owned) {
       const successor = membership.workspace.memberships[0];
@@ -41,6 +47,13 @@ async function deleteAccount(userId, password) {
     await tx.workspaceInvitation.updateMany({ where: { acceptedById: userId }, data: { acceptedById: null } });
     await tx.user.delete({ where: { id: userId } });
   });
+
+  // Database cascades remove attachment metadata; remove the matching stored
+  // files only after the transaction commits successfully.
+  await Promise.all(attachmentsToDelete.map(({ filePath }) => fs.unlink(filePath).catch((error) => {
+    logger.warn("Could not remove an attachment while deleting an owned workspace", { filePath, message: error.message });
+  })));
+
   return { deleted: true };
 }
 

@@ -16,13 +16,20 @@ async function deleteAccount(userId, password) {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) throw new ApiError(401, "Password confirmation failed");
   const owned = await prisma.workspaceMembership.findMany({ where: { userId, role: "OWNER" }, include: { workspace: { include: { memberships: { where: { userId: { not: userId } }, orderBy: { joinedAt: "asc" } } } } } });
-  for (const membership of owned) {
-    if (membership.workspace.memberships.length === 0) throw new ApiError(409, `Transfer ownership or remove workspace "${membership.workspace.name}" before deleting your account`);
-  }
   await prisma.$transaction(async (tx) => {
     for (const membership of owned) {
       const successor = membership.workspace.memberships[0];
-      await tx.workspaceMembership.update({ where: { workspaceId_userId: { workspaceId: membership.workspaceId, userId: successor.userId } }, data: { role: "OWNER" } });
+
+      if (successor) {
+        await tx.workspaceMembership.update({
+          where: { workspaceId_userId: { workspaceId: membership.workspaceId, userId: successor.userId } },
+          data: { role: "OWNER" },
+        });
+      } else {
+        // A workspace with no remaining members belongs to the deleting account.
+        // Remove it and its dependent records in the same transaction.
+        await tx.workspace.delete({ where: { id: membership.workspaceId } });
+      }
     }
     // Anonymize historical references before deleting the user and cascading credentials/sessions.
     await tx.comment.updateMany({ where: { authorId: userId }, data: { authorId: null } });
